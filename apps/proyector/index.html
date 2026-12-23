@@ -1,0 +1,1953 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Proyector de Guía de Aprendizaje SENA</title>
+  <style>
+    /* ==========================================================================
+       SISTEMA DE DISEÑO — Estilo limpio, Apple HIG + sutil Glassmorphism
+       ========================================================================== */
+    :root {
+      --bg: #f5f5f7;
+      --bg-accent: radial-gradient(circle at 12% 10%, rgba(57, 169, 0, 0.08), transparent 40%),
+                   radial-gradient(circle at 88% 8%, rgba(0, 113, 227, 0.08), transparent 38%);
+      --surface: rgba(255, 255, 255, 0.78);
+      --surface-solid: #ffffff;
+      --surface-muted: rgba(242, 242, 247, 0.75);
+      --text: #1d1d1f;
+      --text-secondary: #6e6e73;
+      --border: rgba(0, 0, 0, 0.09);
+      --border-strong: rgba(0, 0, 0, 0.16);
+      --primary: #39a900; /* Verde SENA */
+      --primary-hover: #2f8c00;
+      --primary-soft: rgba(57, 169, 0, 0.12);
+      --accent: #0071e3;
+      --accent-soft: rgba(0, 113, 227, 0.11);
+      --danger: #d70015;
+      --danger-soft: rgba(215, 0, 21, 0.1);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f1115;
+      --bg-accent: radial-gradient(circle at 12% 10%, rgba(57, 169, 0, 0.14), transparent 42%),
+                   radial-gradient(circle at 88% 8%, rgba(10, 132, 255, 0.12), transparent 40%);
+      --surface: rgba(28, 31, 38, 0.74);
+      --surface-solid: #1c1f26;
+      --surface-muted: rgba(44, 48, 58, 0.65);
+      --text: #f5f5f7;
+      --text-secondary: #a1a1a6;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-strong: rgba(255, 255, 255, 0.2);
+      --primary: #4cd904;
+      --primary-hover: #3ebf00;
+      --primary-soft: rgba(76, 217, 4, 0.16);
+      --accent: #2997ff;
+      --accent-soft: rgba(41, 151, 255, 0.16);
+      --danger: #ff453a;
+      --danger-soft: rgba(255, 69, 58, 0.15);
+      --shadow: 0 16px 38px rgba(0, 0, 0, 0.42), 0 1px 2px rgba(255, 255, 255, 0.04) inset;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      font-family: var(--font);
+      background-color: var(--bg);
+      background-image: var(--bg-accent);
+      background-attachment: fixed;
+      color: var(--text);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .app-container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 24px 18px 64px;
+    }
+
+    .app-layout {
+      display: grid;
+      grid-template-columns: 268px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .sidebar-nav {
+      position: sticky;
+      top: 20px;
+      background: var(--surface);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sidebar-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      padding: 4px 10px 8px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 4px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      justify-content: flex-start;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.87rem;
+      font-weight: 600;
+      line-height: 1.3;
+      box-shadow: none;
+    }
+
+    .nav-btn:hover {
+      background: var(--surface-muted);
+      border-color: var(--border);
+      transform: translateX(2px);
+    }
+
+    .nav-btn.active {
+      background: var(--primary-soft);
+      border-color: rgba(57, 169, 0, 0.28);
+      color: var(--primary);
+    }
+
+    .content-area {
+      min-width: 0;
+    }
+
+    .ph-panel {
+      display: none;
+      animation: fadePanel 0.18s ease;
+    }
+
+    .ph-panel.active {
+      display: block;
+    }
+
+    @keyframes fadePanel {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .subnav-toggle {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 6px;
+      margin-bottom: 20px;
+      background: var(--surface);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow);
+    }
+
+    .subnav-btn {
+      flex: 1 1 170px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: none;
+    }
+
+    .subnav-btn:hover {
+      background: var(--surface-muted);
+      color: var(--text);
+      transform: none;
+    }
+
+    .subnav-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(57, 169, 0, 0.25);
+    }
+
+    [data-theme="dark"] .subnav-btn.active {
+      color: #0b1605;
+    }
+
+    .sub-panel {
+      display: none;
+      animation: fadePanel 0.18s ease;
+    }
+
+    .sub-panel.active {
+      display: block;
+    }
+
+    .wip-card {
+      text-align: center;
+      padding: 56px 24px;
+    }
+
+    .wip-icon {
+      font-size: 2.2rem;
+      margin-bottom: 12px;
+    }
+
+    .wip-card h3 {
+      font-size: 1.2rem;
+      margin-bottom: 8px;
+    }
+
+    .wip-card p {
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+    }
+
+    @media (max-width: 900px) {
+      .app-layout {
+        grid-template-columns: 1fr;
+      }
+      .sidebar-nav {
+        position: static;
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .sidebar-title {
+        width: 100%;
+      }
+      .nav-btn {
+        width: auto;
+        flex: 1 1 auto;
+        justify-content: center;
+        text-align: center;
+        font-size: 0.8rem;
+        padding: 8px 10px;
+      }
+      .nav-btn:hover {
+        transform: none;
+      }
+    }
+
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--primary), #267800);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: 0 6px 16px rgba(57, 169, 0, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: clamp(1.2rem, 2.6vw, 1.55rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    button, .btn {
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 15px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--surface-solid);
+      color: var(--text);
+      transition: transform 0.14s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    button:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(57, 169, 0, 0.25);
+    }
+
+    [data-theme="dark"] .btn-primary {
+      color: #0b1605;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: transparent;
+    }
+
+    .btn-ghost {
+      background: var(--surface-muted);
+    }
+
+    .btn-sm {
+      font-size: 0.82rem;
+      padding: 8px 12px;
+      border-radius: 9px;
+    }
+
+    .btn-danger-soft {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: transparent;
+    }
+
+    .btn-danger-soft:hover {
+      border-color: var(--danger);
+    }
+
+    .glass-card {
+      background: var(--surface);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    .drop-zone {
+      border: 2px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--surface-muted);
+      padding: 34px 20px;
+      text-align: center;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .drop-zone.drag-over {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      transform: scale(1.01);
+    }
+
+    .drop-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      margin: 0 auto 12px;
+      display: grid;
+      place-items: center;
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      color: var(--primary);
+    }
+
+    .drop-zone h2 {
+      font-size: 1.08rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .drop-zone p {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    .demo-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .demo-bar-label {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .demo-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .status-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 13px 16px;
+      border-radius: var(--radius-md);
+      margin-top: 16px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      border: 1px solid transparent;
+    }
+
+    .status-banner.visible {
+      display: flex;
+    }
+
+    .status-banner.success {
+      background: var(--primary-soft);
+      border-color: rgba(57, 169, 0, 0.25);
+      color: var(--text);
+    }
+
+    .status-banner.error {
+      background: var(--danger-soft);
+      border-color: rgba(215, 0, 21, 0.25);
+      color: var(--danger);
+    }
+
+    .status-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .badge-complementaria {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .badge-titulada {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .badge-na {
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-header h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-subtitle {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 16px;
+    }
+
+    .col-12 { grid-column: span 12; }
+    .col-8 { grid-column: span 8; }
+    .col-4 { grid-column: span 4; }
+    .col-6 { grid-column: span 6; }
+    .col-3 { grid-column: span 3; }
+    .col-5 { grid-column: span 5; }
+    .col-9 { grid-column: span 9; }
+
+    @media (max-width: 720px) {
+      .col-8, .col-4, .col-6, .col-3, .col-5, .col-9 {
+        grid-column: span 12;
+      }
+      .glass-card {
+        padding: 16px;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.94rem;
+      color: var(--text);
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.2s ease;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 62px;
+      line-height: 1.45;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    input:disabled, textarea:disabled {
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+      border-style: dashed;
+      cursor: not-allowed;
+    }
+
+    .proyecto-block {
+      margin-top: 20px;
+      padding: 18px;
+      border-radius: var(--radius-md);
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+    }
+
+    .proyecto-block.no-aplica {
+      opacity: 0.82;
+    }
+
+    .competencias-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .comp-card {
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+    }
+
+    .comp-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .comp-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rap-section {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .rap-heading {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 10px;
+    }
+
+    .rap-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .rap-row {
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: 10px;
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+    }
+
+    @media (max-width: 640px) {
+      .rap-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      border-radius: var(--radius-md);
+      background: var(--surface-muted);
+      border: 1px dashed var(--border-strong);
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+    }
+
+    .hidden-input {
+      display: none;
+    }
+
+    .api-card {
+      padding: 16px 20px;
+    }
+
+    .api-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .api-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .api-input-wrap {
+      flex: 1 1 260px;
+      min-width: 0;
+    }
+
+    .api-input-wrap input {
+      width: 100%;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88rem;
+      color: var(--text);
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .api-input-wrap input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    .api-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .api-status {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+    }
+
+    .api-status.visible {
+      display: flex;
+    }
+
+    .api-status.ok {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .api-status.error {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .api-status.loading {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .presentacion-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .presentacion-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .presentacion-textarea {
+      min-height: 220px;
+      font-size: 0.96rem;
+      line-height: 1.6;
+      padding: 16px;
+    }
+
+    .scenarios-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .scenarios-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 520px) {
+      .scenarios-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .scenario-card {
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-start;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .scenario-card:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(57, 169, 0, 0.14);
+    }
+
+    .scenario-card.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 2px var(--primary-soft);
+    }
+
+    .scenario-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+    }
+
+    .scenario-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.35;
+    }
+
+    .reflexion-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .reflexion-textarea {
+      min-height: 140px;
+      font-size: 0.94rem;
+      line-height: 1.58;
+      padding: 14px;
+    }
+
+    .reflexion-textarea-lg {
+      min-height: 220px;
+    }
+
+    .img-controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .img-select-wrap {
+      min-width: 190px;
+      flex: 0 0 auto;
+    }
+
+    select {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      outline: none;
+    }
+
+    select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    .img-preview-box {
+      margin-top: 14px;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--surface-muted);
+      padding: 16px;
+      text-align: center;
+      min-height: 180px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .img-preview-box img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow);
+      display: none;
+    }
+
+    .img-preview-box img.visible {
+      display: block;
+    }
+
+    .diag-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--surface-solid);
+      margin: 14px 0 18px;
+    }
+
+    .diag-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+      font-size: 0.88rem;
+    }
+
+    .diag-table thead th {
+      background: var(--surface-muted);
+      color: var(--text);
+      font-weight: 700;
+      text-align: center;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border-strong);
+      border-right: 1px solid var(--border);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .diag-table thead th:nth-child(2) {
+      text-align: left;
+    }
+
+    .diag-table thead th:last-child,
+    .diag-table tbody td:last-child {
+      border-right: none;
+    }
+
+    .diag-table tbody td {
+      padding: 8px;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      vertical-align: middle;
+      text-align: center;
+    }
+
+    .diag-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .diag-table tbody td:nth-child(1) {
+      width: 48px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .diag-table tbody td:nth-child(2) {
+      text-align: left;
+    }
+
+    .diag-table tbody td.diag-level {
+      width: 78px;
+    }
+
+    .diag-q-input {
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.88rem;
+      padding: 5px 6px;
+      border-radius: 6px;
+      outline: none;
+    }
+
+    .diag-q-input:focus {
+      background: var(--surface-muted);
+      border-color: var(--primary);
+    }
+
+    .aprop-phase-card {
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-top: 14px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+    }
+
+    .aprop-phase-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .aprop-phase-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+    }
+
+    .aprop-items-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .aprop-item-row {
+      display: grid;
+      grid-template-columns: 64px minmax(0, 1fr) 120px;
+      gap: 10px;
+      align-items: start;
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+    }
+
+    .aprop-item-row.producto-final {
+      border-color: rgba(57, 169, 0, 0.45);
+      background: var(--primary-soft);
+    }
+
+    .aprop-letter {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text);
+      padding-top: 8px;
+      text-align: center;
+    }
+
+    @media (max-width: 720px) {
+      .aprop-item-row {
+        grid-template-columns: 1fr;
+      }
+      .aprop-letter {
+        text-align: left;
+        padding-top: 0;
+      }
+    }
+
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid currentColor;
+      border-right-color: transparent;
+      border-radius: 50%;
+      display: inline-block;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+.acordeon{margin:0 0 12px}.acordeon>summary{cursor:pointer;font-weight:600;color:var(--text-secondary);padding:6px 0;list-style:none}.acordeon>summary::-webkit-details-marker{display:none}.acordeon>summary::before{content:'▸ ';}.acordeon[open]>summary::before{content:'▾ ';}
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- ENCABEZADO -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">S1</div>
+        <div>
+          <h1>Proyector de Guía de Aprendizaje SENA</h1>
+          <p>Lectura y proyección editable de <strong>1. Identificación</strong> y generación de secciones con IA</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="themeToggle" class="btn-ghost btn-sm" aria-label="Cambiar tema">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel">Oscuro</span>
+        </button>
+        <button type="button" id="clearBtn" class="btn-danger-soft btn-sm">
+          Limpiar
+        </button>
+      </div>
+    </header>
+
+    <div class="app-layout">
+      <!-- NAVBAR LATERAL IZQUIERDA (8 BOTONES) -->
+      <nav class="sidebar-nav" aria-label="Navegación de la Guía de Aprendizaje">
+        <div class="sidebar-title">Estructura de la Guía</div>
+        <button type="button" class="nav-btn active" data-target="ph1">Inicio</button>
+        <button type="button" class="nav-btn" data-target="ph2">1. Identificación de la Guía</button>
+        <button type="button" class="nav-btn" data-target="ph3">2. Presentación</button>
+        <button type="button" class="nav-btn" data-target="ph4">3. Formulación de actividades</button>
+        <button type="button" class="nav-btn" data-target="ph5">4. Evidencias de Aprendizaje</button>
+        <button type="button" class="nav-btn" data-target="ph6">5. Glosario</button>
+        <button type="button" class="nav-btn" data-target="ph7">6. Bibliografía y Webgrafía</button>
+        <button type="button" class="nav-btn" data-target="ph8">7. Control de Documento</button>
+      </nav>
+
+      <div class="content-area">
+        <!-- PH1: INICIO (CONFIGURACIÓN INICIAL - API KEYS Y CARGA JSON) -->
+        <div id="ph1" class="ph-panel active" role="region" aria-label="Inicio y Configuración inicial">
+          <section class="glass-card api-card" aria-label="Configuración de API Keys" hidden>
+            <div class="api-label">🔑 API Key de DeepSeek</div>
+            <div class="api-bar">
+              <div class="api-input-wrap">
+                <input type="password" id="apiKeyInput" placeholder="sk-..." autocomplete="off" spellcheck="false" />
+              </div>
+              <div class="api-actions">
+                <button type="button" id="toggleKeyBtn" class="btn-ghost btn-sm">Ver</button>
+                <button type="button" id="saveKeyBtn" class="btn-sm">Guardar</button>
+                <button type="button" id="testKeyBtn" class="btn-sm">Probar conexión</button>
+              </div>
+            </div>
+            <div id="apiStatus" class="api-status" role="status" aria-live="polite"></div>
+
+            <div class="api-label" style="margin-top: 16px;">🤖 API Key de OpenAI</div>
+            <div class="api-bar">
+              <div class="api-input-wrap">
+                <input type="password" id="openaiKeyInput" placeholder="sk-proj-..." autocomplete="off" spellcheck="false" />
+              </div>
+              <div class="api-actions">
+                <button type="button" id="toggleOpenaiKeyBtn" class="btn-ghost btn-sm">Ver</button>
+                <button type="button" id="saveOpenaiKeyBtn" class="btn-sm">Guardar</button>
+                <button type="button" id="testOpenaiKeyBtn" class="btn-sm">Probar conexión</button>
+              </div>
+            </div>
+            <div id="openaiStatus" class="api-status" role="status" aria-live="polite"></div>
+          </section>
+
+          <section class="glass-card" aria-label="Carga de archivo JSON">
+            <input type="file" id="fileInput" class="hidden-input" accept=".json,application/json" />
+
+            <div id="dropZone" class="drop-zone" role="button" tabindex="0" aria-label="Arrastra y suelta un archivo JSON o haz clic para examinar">
+              <div class="drop-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+              </div>
+              <h2>Arrastra y suelta tu archivo .json aquí</h2>
+              <p>El archivo se lee en tu navegador al instante, sin subir datos a ningún servidor.</p>
+              <button type="button" id="browseBtn" class="btn-primary">Examinar archivo</button>
+            </div>
+
+            <div id="statusBanner" class="status-banner" role="status" aria-live="polite">
+              <div class="status-info" id="statusMessage"></div>
+              <div id="statusBadgeContainer"></div>
+            </div>
+
+            <div class="demo-bar">
+              <span class="demo-bar-label">Pruebas rápidas con datos precargados:</span>
+              <div class="demo-buttons">
+                <button type="button" id="demoCompBtn" class="btn-sm">Cargar demo Complementaria (83230000)</button>
+                <button type="button" id="demoTitBtn" class="btn-sm">Cargar demo Titulada (224233)</button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- PH2: 1. IDENTIFICACIÓN DE LA GUÍA -->
+        <div id="ph2" class="ph-panel" role="region" aria-label="1. Identificación de la Guía">
+          <main class="glass-card" aria-label="Formulario editable del punto 1">
+            <div class="section-header">
+              <h3>1. IDENTIFICACIÓN DE LA GUÍA DE APRENDIZAJE</h3>
+              <span class="section-subtitle" id="headerModalidadHint">Esperando archivo JSON...</span>
+            </div>
+
+            <div class="form-grid">
+              <div class="field col-4">
+                <label for="fModalidad">Modalidad</label>
+                <input type="text" id="fModalidad" placeholder="complementaria | titulada" />
+              </div>
+
+              <div class="field col-4">
+                <label for="fProgramaCodigo">Código del Programa de Formación</label>
+                <input type="text" id="fProgramaCodigo" placeholder="Ej. 83230000" />
+              </div>
+
+              <div class="field col-4">
+                <label for="fDuracion">Duración de la Guía (horas)</label>
+                <input type="number" id="fDuracion" min="0" placeholder="Ej. 48" />
+              </div>
+
+              <div class="field col-12">
+                <label for="fProgramaDenom">Denominación del Programa de Formación</label>
+                <textarea id="fProgramaDenom" rows="2" placeholder="Nombre oficial del programa de formación..."></textarea>
+              </div>
+            </div>
+
+            <section id="proyectoBlock" class="proyecto-block">
+              <div class="section-header" style="margin-bottom: 14px; padding-bottom: 10px;">
+                <h3 style="font-size: 0.92rem;">Proyecto Formativo</h3>
+                <span id="proyectoBadge" class="badge badge-na">Sin datos</span>
+              </div>
+
+              <div class="form-grid">
+                <div class="field col-12">
+                  <label for="fProyectoNombre">Nombre del Proyecto Formativo</label>
+                  <textarea id="fProyectoNombre" rows="2" placeholder="Nombre del proyecto formativo..."></textarea>
+                </div>
+
+                <div class="field col-4">
+                  <label for="fProyectoFase">Fase del Proyecto</label>
+                  <input type="text" id="fProyectoFase" placeholder="Ej. ANÁLISIS" />
+                </div>
+
+                <div class="field col-8">
+                  <label for="fProyectoActividad">Actividad de Proyecto Formativo</label>
+                  <textarea id="fProyectoActividad" rows="2" placeholder="Actividad del proyecto formativo..."></textarea>
+                </div>
+              </div>
+            </section>
+          </main>
+
+          <section class="glass-card" aria-label="Competencias y Resultados de Aprendizaje">
+            <div class="section-header">
+              <h3>Competencias y Resultados de Aprendizaje</h3>
+              <span class="section-subtitle" id="compCountLabel">0 competencias cargadas</span>
+            </div>
+
+            <div id="competenciasContainer" class="competencias-list">
+              <div class="empty-state">
+                Sube un archivo JSON o pulsa uno de los botones de demo para proyectar las competencias y sus Resultados de Aprendizaje aquí.
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- PH3: 2. PRESENTACIÓN -->
+        <div id="ph3" class="ph-panel" role="region" aria-label="2. Presentación">
+          <section class="glass-card" aria-label="2. Presentación de la Guía de Aprendizaje">
+            <div class="section-header">
+              <h3>2. PRESENTACIÓN DE LA GUÍA DE APRENDIZAJE</h3>
+              <span id="presBadge" class="badge badge-na">Esperando JSON</span>
+            </div>
+
+            <div class="presentacion-toolbar">
+              <span class="section-subtitle">
+                Genera la narrativa de bienvenida y encuadre pedagógico (en tratamiento de <strong>usted</strong>) a partir del JSON cargado o editado arriba.
+              </span>
+              <div class="presentacion-actions">
+                <button type="button" id="generatePresBtn" class="btn-primary">
+                  <span id="generatePresText">Generar presentación</span>
+                </button>
+                <button type="button" id="copyPresBtn" class="btn-ghost">
+                  Copiar texto
+                </button>
+              </div>
+            </div>
+
+            <div id="presStatus" class="api-status" style="margin-top: 0; margin-bottom: 12px;" role="status" aria-live="polite"></div>
+
+            <div class="field">
+              <label for="fPresentacion">Texto de la Presentación (editable)</label>
+              <textarea id="fPresentacion" class="presentacion-textarea" placeholder="Aquí aparecerá la presentación generada por DeepSeek lista para revisar, editar o copiar..."></textarea>
+            </div>
+          </section>
+        </div>
+
+        <!-- PH4: 3. FORMULACIÓN DE ACTIVIDADES -->
+        <div id="ph4" class="ph-panel" role="region" aria-label="3. Formulación de actividades">
+          <div class="subnav-toggle" role="tablist" aria-label="Subsecciones de Formulación de actividades">
+            <button type="button" class="subnav-btn active" role="tab" aria-selected="true" data-subtarget="ph4-sub-31">
+              3.1. Reflexión Inicial
+            </button>
+            <button type="button" class="subnav-btn" role="tab" aria-selected="false" data-subtarget="ph4-sub-32">
+              3.2 Contextualización
+            </button>
+            <button type="button" class="subnav-btn" role="tab" aria-selected="false" data-subtarget="ph4-sub-33a">
+              3.3 Apropiación
+            </button>
+            <button type="button" class="subnav-btn" role="tab" aria-selected="false" data-subtarget="ph4-sub-33t">
+              3.4 Transferencia
+            </button>
+          </div>
+
+          <!-- SUBPANEL 3.1 -->
+          <div id="ph4-sub-31" class="sub-panel active" role="tabpanel">
+            <section class="glass-card" aria-label="3.1 Actividad de Reflexión Inicial">
+              <div class="section-header" style="margin-bottom: 10px; padding-bottom: 10px;">
+                <h3>3.1 ACTIVIDAD DE REFLEXIÓN INICIAL</h3>
+                <span id="refBadge" class="badge badge-na">Esperando JSON</span>
+              </div>
+
+              <div id="scenariosGrid" class="scenarios-grid" role="group" aria-label="Escenarios para reflexión inicial">
+                <button type="button" class="scenario-card" data-scenario-index="0" disabled>
+                  <span class="scenario-tag">Caso 1</span>
+                  <span class="scenario-title" id="scenTitle0">Carga un JSON para habilitar...</span>
+                </button>
+                <button type="button" class="scenario-card" data-scenario-index="1" disabled>
+                  <span class="scenario-tag">Caso 2</span>
+                  <span class="scenario-title" id="scenTitle1">Carga un JSON para habilitar...</span>
+                </button>
+                <button type="button" class="scenario-card" data-scenario-index="2" disabled>
+                  <span class="scenario-tag">Caso 3</span>
+                  <span class="scenario-title" id="scenTitle2">Carga un JSON para habilitar...</span>
+                </button>
+                <button type="button" class="scenario-card" data-scenario-index="3" disabled>
+                  <span class="scenario-tag">Caso Random</span>
+                  <span class="scenario-title" id="scenTitle3">Escenario creativo aleatorio del sector</span>
+                </button>
+              </div>
+
+              <div class="presentacion-toolbar">
+                <span class="section-subtitle">
+                  Selecciona uno de los 4 escenarios anteriores para generar el caso problémico, pregunta detonante, preguntas orientadoras por competencia, ambiente, estrategias, materiales y duración (en tratamiento de <strong>usted</strong>).
+                </span>
+                <div class="presentacion-actions">
+                  <button type="button" id="copyRefBtn" class="btn-ghost">
+                    Copiar texto
+                  </button>
+                </div>
+              </div>
+
+              <div id="refStatus" class="api-status" style="margin-top: 0; margin-bottom: 12px;" role="status" aria-live="polite"></div>
+
+              <div class="reflexion-grid">
+                <div class="field col-12">
+                  <label for="fRefNarrativa">Narrativa y Situación Problémica (editable)</label>
+                  <textarea id="fRefNarrativa" class="reflexion-textarea reflexion-textarea-lg" placeholder="Apertura, contexto del sector, caso problémico con aritmética coherente y pregunta detonante..."></textarea>
+                </div>
+
+                <div class="field col-12">
+                  <label for="fRefPreguntas">Preguntas Orientadoras Transversales (alineadas a competencias)</label>
+                  <textarea id="fRefPreguntas" class="reflexion-textarea" placeholder="Una pregunta orientadora por cada competencia registrada en el JSON..."></textarea>
+                </div>
+
+                <div class="field col-6">
+                  <label for="fRefAmbiente">Ambiente Requerido</label>
+                  <textarea id="fRefAmbiente" class="reflexion-textarea" placeholder="Laboratorio, aula taller, conectividad, equipos..."></textarea>
+                </div>
+
+                <div class="field col-6">
+                  <label for="fRefEstrategias">Estrategias o Técnicas Didácticas Activas</label>
+                  <textarea id="fRefEstrategias" class="reflexion-textarea" placeholder="Juego de roles, simulación, árbol de fallas..."></textarea>
+                </div>
+
+                <div class="field col-8">
+                  <label for="fRefMateriales">Materiales de Formación y Apoyo</label>
+                  <textarea id="fRefMateriales" class="reflexion-textarea" placeholder="Materiales físicos, plantillas, datasheets, recursos audiovisuales..."></textarea>
+                </div>
+
+                <div class="field col-4">
+                  <label for="fRefDuracion">Duración de la Actividad</label>
+                  <input type="text" id="fRefDuracion" placeholder="Ej. 2 horas presenciales" />
+                </div>
+              </div>
+            </section>
+
+            <section class="glass-card" aria-label="Generador de imagen ilustrativa con OpenAI">
+              <div class="section-header">
+                <h3>4. IMAGEN ILUSTRATIVA DE LA GUÍA (OPENAI)</h3>
+                <span id="imgBadge" class="badge badge-na">Esperando prompt</span>
+              </div>
+
+              <div class="presentacion-toolbar">
+                <span class="section-subtitle">
+                  Genera una imagen ilustrativa profesional basada en el texto de <strong>Narrativa y Situación Problémica (editable)</strong> usando tu <strong>API Key de OpenAI</strong>.
+                </span>
+                <div class="presentacion-actions">
+                  <button type="button" id="suggestImgPromptBtn" class="btn-ghost btn-sm">
+                    Sugerir prompt desde Narrativa (3.1)
+                  </button>
+                  <button type="button" id="generateImgBtn" class="btn-primary">
+                    <span id="generateImgText">Generar imagen</span>
+                  </button>
+                  <a id="downloadImgBtn" class="btn btn-ghost btn-sm" style="display: none; text-decoration: none;" download="imagen_guia_sena.png">
+                    Descargar PNG
+                  </a>
+                </div>
+              </div>
+
+              <div id="imgStatus" class="api-status" style="margin-top: 0; margin-bottom: 12px;" role="status" aria-live="polite"></div>
+
+              <details class="acordeon">
+                <summary>Prompt y formato de la imagen (3.1)</summary>
+<div class="img-controls-row">
+                <div class="field" style="flex: 1 1 360px;">
+                  <label for="fImgPrompt">Prompt para OpenAI (basado en la Narrativa 3.1, editable)</label>
+                  <textarea id="fImgPrompt" rows="3" placeholder="Se generará a partir del texto de 'Narrativa y Situación Problémica (editable)' de la sección 3.1..."></textarea>
+                </div>
+
+                <div class="field img-select-wrap">
+                  <label for="fImgStyle">Estilo visual</label>
+                  <select id="fImgStyle">
+                    <option value="infografia" selected>Infografía técnica (con texto y cifras)</option>
+                    <option value="escena">Escena ilustrativa (sin texto)</option>
+                  </select>
+                </div>
+
+                <div class="field img-select-wrap">
+                  <label for="fImgSize">Tamaño / Formato</label>
+                  <select id="fImgSize">
+                    <option value="1024x1024">Cuadrada (1024×1024)</option>
+                    <option value="1536x1024" selected>Horizontal (1536×1024)</option>
+                    <option value="1024x1536">Vertical (1024×1536)</option>
+                  </select>
+                </div>
+              </div>
+
+              </details>
+
+              <div class="img-preview-box">
+                <span id="imgPlaceholderText" class="section-subtitle">La imagen generada por OpenAI se mostrará aquí.</span>
+                <img id="imgPreview" alt="Imagen ilustrativa generada con OpenAI para la Guía de Aprendizaje SENA" />
+              </div>
+            </section>
+          </div>
+
+          <!-- SUBPANEL 3.2 -->
+          <div id="ph4-sub-32" class="sub-panel" role="tabpanel">
+            <section class="glass-card" aria-label="3.2.1 Socialización del mapa de procesos">
+              <div class="section-header" style="margin-bottom: 10px; padding-bottom: 10px;">
+                <h3>3.2.1 SOCIALIZACIÓN DEL MAPA DE PROCESOS</h3>
+                <span id="mapaBadge" class="badge badge-na">Esperando JSON</span>
+              </div>
+
+              <div class="presentacion-toolbar">
+                <span class="section-subtitle">
+                  Genera el texto de socialización del mapa de procesos (en tratamiento de <strong>usted</strong>) y el <strong>prompt de la infografía circular de 6 etapas</strong> a partir de la Actividad de Proyecto (Titulada) o del Programa (Complementaria).
+                </span>
+                <div class="presentacion-actions">
+                  <button type="button" id="generateMapaTextBtn" class="btn-primary">
+                    <span id="generateMapaTextLabel">Generar 3.2.1 (Texto + Prompt)</span>
+                  </button>
+                  <button type="button" id="copyMapaTextBtn" class="btn-ghost btn-sm">
+                    Copiar texto
+                  </button>
+                </div>
+              </div>
+
+              <div id="mapaTextStatus" class="api-status" style="margin-top: 0; margin-bottom: 12px;" role="status" aria-live="polite"></div>
+
+              <div class="field" style="margin-bottom: 16px;">
+                <label for="fMapaTexto">Texto de 3.2.1 Socialización del mapa de procesos (editable)</label>
+                <textarea id="fMapaTexto" class="reflexion-textarea" style="min-height: 110px;" placeholder="Aquí aparecerá el párrafo institucional de socialización del mapa de procesos..."></textarea>
+              </div>
+
+              <div class="presentacion-toolbar" style="padding-top: 12px; border-top: 1px solid var(--border);">
+                <span class="section-subtitle">
+                  Genera la <strong>infografía del mapa de procesos (6 etapas circulares + núcleo + objetivo y 3 pilares)</strong> usando tu <strong>API Key de OpenAI (gpt-image-2)</strong>.
+                </span>
+                <div class="presentacion-actions">
+                  <button type="button" id="generateMapaImgBtn" class="btn-primary">
+                    <span id="generateMapaImgLabel">Generar mapa de procesos</span>
+                  </button>
+                  <a id="downloadMapaImgBtn" class="btn btn-ghost btn-sm" style="display: none; text-decoration: none;" download="mapa_procesos_sena.png">
+                    Descargar PNG
+                  </a>
+                </div>
+              </div>
+
+              <div id="mapaImgStatus" class="api-status" style="margin-top: 0; margin-bottom: 12px;" role="status" aria-live="polite"></div>
+
+              <details class="acordeon">
+                <summary>Prompt del mapa de procesos (3.2.1)</summary>
+<div class="img-controls-row">
+                <div class="field" style="flex: 1 1 360px;">
+                  <label for="fMapaImgPrompt">Prompt del Mapa de Procesos para OpenAI (editable)</label>
+                  <textarea id="fMapaImgPrompt" rows="4" placeholder="Se construirá automáticamente con las 6 etapas del proceso al pulsar 'Generar 3.2.1 (Texto + Prompt)'..."></textarea>
+                </div>
+
+                <div class="field img-select-wrap">
+                  <label for="fMapaImgSize">Tamaño / Formato</label>
+                  <select id="fMapaImgSize">
+                    <option value="1536x1024" selected>Horizontal (1536×1024)</option>
+                    <option value="1024x1024">Cuadrada (1024×1024)</option>
+                    <option value="1024x1536">Vertical (1024×1536)</option>
+                  </select>
+                </div>
+              </div>
+
+              </details>
+
+              <div class="img-preview-box">
+                <span id="mapaImgPlaceholderText" class="section-subtitle">La infografía del mapa de procesos generada por OpenAI se mostrará aquí.</span>
+                <img id="mapaImgPreview" alt="Mapa de procesos en 6 etapas generado con OpenAI para 3.2.1" />
+              </div>
+            </section>
+
+            <section class="glass-card" aria-label="3.2.2 Autodiagnóstico de los aprendices">
+              <div class="section-header" style="margin-bottom: 10px; padding-bottom: 10px;">
+                <h3>3.2.2 AUTODIAGNÓSTICO DE LOS APRENDICES</h3>
+                <span id="diagBadge" class="badge badge-na">Esperando JSON</span>
+              </div>
+
+              <div class="presentacion-toolbar">
+                <span class="section-subtitle">
+                  Genera el recorrido guiado del mapa de procesos con las 5 preguntas metacognitivas, la <strong>tabla copiable de 20 preguntas diagnósticas</strong> y los bloques operativos (en tratamiento de <strong>usted</strong>).
+                </span>
+                <div class="presentacion-actions">
+                  <button type="button" id="generateDiagBtn" class="btn-primary">
+                    <span id="generateDiagLabel">Generar 3.2.2</span>
+                  </button>
+                  <button type="button" id="copyDiagTableBtn" class="btn-ghost btn-sm">
+                    Copiar tabla
+                  </button>
+                  <button type="button" id="copyDiagAllBtn" class="btn-ghost btn-sm">
+                    Copiar todo 3.2.2
+                  </button>
+                </div>
+              </div>
+
+              <div id="diagStatus" class="api-status" style="margin-top: 0; margin-bottom: 12px;" role="status" aria-live="polite"></div>
+
+              <div class="reflexion-grid">
+                <div class="field col-12">
+                  <label for="fDiagIntro">Introducción, 5 preguntas metacognitivas y transición (editable)</label>
+                  <textarea id="fDiagIntro" class="reflexion-textarea" placeholder="El instructor recorrerá con usted el mapa de procesos paso a paso..."></textarea>
+                </div>
+              </div>
+
+              <div class="field" style="margin-top: 14px;">
+                <label>Cuestionario de Diagnóstico (20 preguntas — editable y copiable a Word/Excel)</label>
+                <div class="diag-table-wrap">
+                  <table id="diagTable" class="diag-table" aria-label="Tabla de autodiagnóstico de 20 preguntas">
+                    <thead>
+                      <tr>
+                        <th>N.°</th>
+                        <th>Pregunta / Concepto a evaluar</th>
+                        <th>Ninguno</th>
+                        <th>Bajo</th>
+                        <th>Medio</th>
+                        <th>Alto</th>
+                      </tr>
+                    </thead>
+                    <tbody id="diagTableBody">
+                      <tr>
+                        <td colspan="6" style="padding: 18px; color: var(--text-secondary);">
+                          Pulsa <strong>Generar 3.2.2</strong> para crear las 20 preguntas de autodiagnóstico alineadas a la guía cargada.
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="reflexion-grid">
+                <div class="field col-6">
+                  <label for="fDiagAmbiente">🪑 Ambiente Requerido</label>
+                  <textarea id="fDiagAmbiente" class="reflexion-textarea" placeholder="Aula o laboratorio, disposición en semicírculo o U, proyector..."></textarea>
+                </div>
+
+                <div class="field col-6">
+                  <label for="fDiagEstrategias">🧠 Estrategias o Técnicas Didácticas Activas</label>
+                  <textarea id="fDiagEstrategias" class="reflexion-textarea" placeholder="Presentación dialogada, mesa redonda, autodiagnóstico guiado..."></textarea>
+                </div>
+
+                <div class="field col-4">
+                  <label for="fDiagMateriales">📦 Materiales de Formación</label>
+                  <textarea id="fDiagMateriales" class="reflexion-textarea" placeholder="Papel, bolígrafos, post-its, papelógrafos, marcadores..."></textarea>
+                </div>
+
+                <div class="field col-4">
+                  <label for="fDiagApoyo">🖼️ Material de Apoyo</label>
+                  <textarea id="fDiagApoyo" class="reflexion-textarea" placeholder="Copia del mapa de procesos, cuestionario impreso o QR..."></textarea>
+                </div>
+
+                <div class="field col-4">
+                  <label for="fDiagDuracion">⏱️ Duración de la Actividad</label>
+                  <input type="text" id="fDiagDuracion" placeholder="Ej. 2 horas presenciales" />
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- SUBPANEL 3.3 APROPIACIÓN -->
+          <div id="ph4-sub-33a" class="sub-panel" role="tabpanel">
+            <section class="glass-card" aria-label="3.3 Actividades de Apropiación del Conocimiento">
+              <div class="section-header" style="margin-bottom: 10px; padding-bottom: 10px;">
+                <h3>3.3 ACTIVIDADES DE APROPIACIÓN DEL CONOCIMIENTO</h3>
+                <span id="apropBadge" class="badge badge-na">Esperando JSON</span>
+              </div>
+
+              <div class="presentacion-toolbar">
+                <span class="section-subtitle">
+                  Genera el roadmap de <strong>9 actividades (3 × 3)</strong>: <strong>3.3.1 Interprete</strong>, <strong>3.3.2 Argumente</strong> y <strong>3.3.3 Proponga</strong> (con entrega del <strong>producto esperado</strong> en <strong>3.3.3 c)</strong>).
+                </span>
+                <div class="presentacion-actions">
+                  <button type="button" id="generateApropBtn" class="btn-primary">
+                    <span id="generateApropLabel">Generar Roadmap 3.3</span>
+                  </button>
+                  <button type="button" id="copyApropBtn" class="btn-ghost btn-sm">
+                    Copiar todo 3.3
+                  </button>
+                </div>
+              </div>
+
+              <div id="apropStatus" class="api-status" style="margin-top: 0; margin-bottom: 12px;" role="status" aria-live="polite"></div>
+
+              <article class="aprop-phase-card">
+                <div class="aprop-phase-head">
+                  <span class="aprop-phase-tag">Fase 1 — Actividades Interpretativas</span>
+                  <span class="badge badge-complementaria">3.3.1</span>
+                </div>
+                <div class="field">
+                  <label for="fAprop1Titulo">Título de la fase (3.3.1. Interprete...)</label>
+                  <input type="text" id="fAprop1Titulo" placeholder="3.3.1. Interprete los fundamentos, componentes y normativa..." />
+                </div>
+                <div class="aprop-items-grid">
+                  <div class="aprop-item-row">
+                    <span class="aprop-letter">3.3.1 a)</span>
+                    <textarea id="fAprop1a" rows="2" placeholder="Actividad interpretativa a)..."></textarea>
+                    <input type="text" id="fAprop1aDur" placeholder="Ej. 2 h" aria-label="Duración 3.3.1 a" />
+                  </div>
+                  <div class="aprop-item-row">
+                    <span class="aprop-letter">3.3.1 b)</span>
+                    <textarea id="fAprop1b" rows="2" placeholder="Actividad interpretativa b)..."></textarea>
+                    <input type="text" id="fAprop1bDur" placeholder="Ej. 2 h" aria-label="Duración 3.3.1 b" />
+                  </div>
+                  <div class="aprop-item-row">
+                    <span class="aprop-letter">3.3.1 c)</span>
+                    <textarea id="fAprop1c" rows="2" placeholder="Actividad interpretativa c)..."></textarea>
+                    <input type="text" id="fAprop1cDur" placeholder="Ej. 2 h" aria-label="Duración 3.3.1 c" />
+                  </div>
+                </div>
+              </article>
+
+              <article class="aprop-phase-card">
+                <div class="aprop-phase-head">
+                  <span class="aprop-phase-tag">Fase 2 — Actividades Argumentativas</span>
+                  <span class="badge badge-complementaria">3.3.2</span>
+                </div>
+                <div class="field">
+                  <label for="fAprop2Titulo">Título de la fase (3.3.2. Argumente...)</label>
+                  <input type="text" id="fAprop2Titulo" placeholder="3.3.2. Argumente la selección técnica, normativa y criterios..." />
+                </div>
+                <div class="aprop-items-grid">
+                  <div class="aprop-item-row">
+                    <span class="aprop-letter">3.3.2 a)</span>
+                    <textarea id="fAprop2a" rows="2" placeholder="Actividad argumentativa a)..."></textarea>
+                    <input type="text" id="fAprop2aDur" placeholder="Ej. 3 h" aria-label="Duración 3.3.2 a" />
+                  </div>
+                  <div class="aprop-item-row">
+                    <span class="aprop-letter">3.3.2 b)</span>
+                    <textarea id="fAprop2b" rows="2" placeholder="Actividad argumentativa b)..."></textarea>
+                    <input type="text" id="fAprop2bDur" placeholder="Ej. 3 h" aria-label="Duración 3.3.2 b" />
+                  </div>
+                  <div class="aprop-item-row">
+                    <span class="aprop-letter">3.3.2 c)</span>
+                    <textarea id="fAprop2c" rows="2" placeholder="Actividad argumentativa c)..."></textarea>
+                    <input type="text" id="fAprop2cDur" placeholder="Ej. 2 h" aria-label="Duración 3.3.2 c" />
+                  </div>
+                </div>
+              </article>
+
+              <article class="aprop-phase-card">
+                <div class="aprop-phase-head">
+                  <span class="aprop-phase-tag">Fase 3 — Actividades Propositivas</span>
+                  <span class="badge badge-titulada">3.3.3 — Cierre: Producto esperado</span>
+                </div>
+                <div class="field">
+                  <label for="fAprop3Titulo">Título de la fase (3.3.3. Proponga...)</label>
+                  <input type="text" id="fAprop3Titulo" placeholder="3.3.3. Proponga la solución técnica y entregue el producto..." />
+                </div>
+                <div class="aprop-items-grid">
+                  <div class="aprop-item-row">
+                    <span class="aprop-letter">3.3.3 a)</span>
+                    <textarea id="fAprop3a" rows="2" placeholder="Actividad propositiva a)..."></textarea>
+                    <input type="text" id="fAprop3aDur" placeholder="Ej. 4 h" aria-label="Duración 3.3.3 a" />
+                  </div>
+                  <div class="aprop-item-row">
+                    <span class="aprop-letter">3.3.3 b)</span>
+                    <textarea id="fAprop3b" rows="2" placeholder="Actividad propositiva b)..."></textarea>
+                    <input type="text" id="fAprop3bDur" placeholder="Ej. 4 h" aria-label="Duración 3.3.3 b" />
+                  </div>
+                  <div class="aprop-item-row producto-final">
+                    <span class="aprop-letter">3.3.3 c)<br /><small style="color: var(--primary);">Producto</small></span>
+                    <textarea id="fAprop3c" rows="2" placeholder="Actividad propositiva c) — Entrega del producto esperado..."></textarea>
+                    <input type="text" id="fAprop3cDur" placeholder="Ej. 6 h" aria-label="Duración 3.3.3 c" />
+                  </div>
+                </div>
+              </article>
+            </section>
+          </div>
+
+          <!-- SUBPANEL 3.4 TRANSFERENCIA -->
+          <div id="ph4-sub-33t" class="sub-panel" role="tabpanel">
+            <section class="glass-card" aria-label="3.4 Actividad de Transferencia del Conocimiento">
+              <div class="section-header" style="margin-bottom: 10px; padding-bottom: 10px;">
+                <h3>3.4 ACTIVIDAD DE TRANSFERENCIA DEL CONOCIMIENTO (INDIVIDUAL)</h3>
+                <span id="transBadge" class="badge badge-na">Esperando JSON</span>
+              </div>
+
+              <div id="transScenariosGrid" class="scenarios-grid" role="group" aria-label="Escenarios para transferencia del conocimiento">
+                <button type="button" class="scenario-card trans-scenario-card" data-trans-index="0" disabled>
+                  <span class="scenario-tag">Caso 1 · Delta</span>
+                  <span class="scenario-title" id="transScenTitle0">Carga un JSON para habilitar...</span>
+                </button>
+                <button type="button" class="scenario-card trans-scenario-card" data-trans-index="1" disabled>
+                  <span class="scenario-tag">Caso 2 · Configuración</span>
+                  <span class="scenario-title" id="transScenTitle1">Carga un JSON para habilitar...</span>
+                </button>
+                <button type="button" class="scenario-card trans-scenario-card" data-trans-index="2" disabled>
+                  <span class="scenario-tag">Caso 3 · Error calculado</span>
+                  <span class="scenario-title" id="transScenTitle2">Carga un JSON para habilitar...</span>
+                </button>
+                <button type="button" class="scenario-card trans-scenario-card" data-trans-index="3" disabled>
+                  <span class="scenario-tag">Caso Random</span>
+                  <span class="scenario-title" id="transScenTitle3">Variación creativa aleatoria (4 horas)</span>
+                </button>
+              </div>
+
+              <div class="presentacion-toolbar">
+                <span class="section-subtitle">
+                  Selecciona un escenario para generar una prueba <strong>estrictamente individual (~4 horas)</strong> inspirada en el <strong>Mapa de Procesos (3.2.1)</strong> y el <strong>producto de 3.3.3 c)</strong>.
+                </span>
+                <div class="presentacion-actions">
+                  <button type="button" id="copyTransBtn" class="btn-ghost btn-sm">
+                    Copiar todo 3.4
+                  </button>
+                </div>
+              </div>
+
+              <div id="transStatus" class="api-status" style="margin-top: 0; margin-bottom: 12px;" role="status" aria-live="polite"></div>
+
+              <div class="reflexion-grid">
+                <div class="field col-12">
+                  <label for="fTransContexto">Situación / Reto Individual (Delta de 4 horas, editable)</label>
+                  <textarea id="fTransContexto" class="reflexion-textarea" placeholder="Consigna individual en tratamiento de usted, explicando el delta, cambio de configuración o error calculado..."></textarea>
+                </div>
+
+                <div class="field col-12">
+                  <label for="fTransPasos">Secuencia de Ejecución — Sombra del Mapa de Procesos (3.4. a, b, c...)</label>
+                  <textarea id="fTransPasos" class="reflexion-textarea reflexion-textarea-lg" placeholder="3.4. a) ...
+3.4. b) ...
+3.4. c) ..."></textarea>
+                </div>
+
+                <div class="field col-6">
+                  <label for="fTransAmbiente">🪑 Ambiente Requerido</label>
+                  <textarea id="fTransAmbiente" class="reflexion-textarea" placeholder="Ambiente, mesas de trabajo, equipos de medición..."></textarea>
+                </div>
+
+                <div class="field col-6">
+                  <label for="fTransEstrategias">🧠 Estrategias o Técnicas Didácticas Activas (Actividad | Técnica)</label>
+                  <textarea id="fTransEstrategias" class="reflexion-textarea" placeholder="Actividad | Técnica principal
+Presentación del caso | Aprendizaje Basado en Problemas (ABP)..."></textarea>
+                </div>
+
+                <div class="field col-6">
+                  <label for="fTransMateriales">📦 Materiales de Formación</label>
+                  <textarea id="fTransMateriales" class="reflexion-textarea" placeholder="Componentes, datasheet, formatos, EPP, instrumentos..."></textarea>
+                </div>
+
+                <div class="field col-6">
+                  <label for="fTransApoyo">🖼️ Material de Apoyo</label>
+                  <textarea id="fTransApoyo" class="reflexion-textarea" placeholder="Guías, normas técnicas, protocolos de seguridad, OVA..."></textarea>
+                </div>
+
+                <div class="field col-5">
+                  <label for="fTransEvidencias">📌 Evidencias de Aprendizaje (Desempeño)</label>
+                  <textarea id="fTransEvidencias" rows="3" placeholder="ED - 1.1: ..."></textarea>
+                </div>
+
+                <div class="field col-4">
+                  <label for="fTransInstrumentos">✅ Instrumentos de Evaluación</label>
+                  <textarea id="fTransInstrumentos" rows="3" placeholder="Lista de verificación ED - 1.1"></textarea>
+                </div>
+
+                <div class="field col-3">
+                  <label for="fTransDuracion">⏱️ Duración de la Actividad</label>
+                  <input type="text" id="fTransDuracion" placeholder="4 horas presenciales" />
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- PH5: 4. EVIDENCIAS DE APRENDIZAJE -->
+        <div id="ph5" class="ph-panel" role="region" aria-label="4. Evidencias de Aprendizaje">
+          <section class="glass-card" aria-label="4. Planteamiento de Evidencias de Aprendizaje">
+            <div class="section-header" style="margin-bottom: 10px; padding-bottom: 10px;">
+              <h3>4. PLANTEAMIENTO DE EVIDENCIAS DE APRENDIZAJE</h3>
+              <span id="evidBadge" class="badge badge-na">Esperando JSON</span>
+            </div>
+
+            <div class="presentacion-toolbar">
+              <span class="section-subtitle">
+                Genera la matriz de evaluación con evidencias de <strong>Conocimiento</strong>, <strong>Desempeño</strong> y <strong>Producto</strong>, sus criterios de evaluación y las técnicas e instrumentos correspondientes.
+              </span>
+              <div class="presentacion-actions">
+                <button type="button" id="generateEvidBtn" class="btn-primary">
+                  <span id="generateEvidLabel">Generar Evidencias</span>
+                </button>
+                <button type="button" id="copyEvidBtn" class="btn-ghost btn-sm">
+                  Copiar tabla (Word/Excel)
+                </button>
+              </div>
+            </div>
+
+            <div id="evidStatus" class="api-status" style="margin-top: 0; margin-bottom: 12px;" role="status" aria-live="polite"></div>
+
+            <div class="diag-table-wrap">
+              <table id="evidTable" class="diag-table" style="min-width: 1080px;" aria-label="Matriz de evidencias de aprendizaje">
+                <thead>
+                  <tr>
+                    <th style="width: 10%;">Fase del proyecto formativo</th>
+                    <th style="width: 14%; text-align: left;">Actividad del proyecto formativo</th>
+                    <th style="width: 15%; text-align: left;">Actividad de Aprendizaje</th>
+                    <th style="width: 9%;">Tipo</th>
+                    <th style="width: 18%; text-align: left;">Evidencia de Aprendizaje</th>
+                    <th style="width: 19%; text-align: left;">Criterios de Evaluación</th>
+                    <th style="width: 15%; text-align: left;">Técnicas e Instrumentos de Evaluación</th>
+                  </tr>
+                </thead>
+                <tbody id="evidTableBody">
+                  <tr>
+                    <td colspan="7" style="padding: 18px; color: var(--text-secondary);">
+                      Pulsa <strong>Generar Evidencias</strong> para construir la matriz de evaluación alineada a la guía cargada.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- PH6: 5. GLOSARIO -->
+        <div id="ph6" class="ph-panel" role="region" aria-label="5. Glosario">
+          <section class="glass-card" aria-label="5. Glosario de Términos">
+            <div class="section-header" style="margin-bottom: 10px; padding-bottom: 10px;">
+              <h3>5. GLOSARIO DE TÉRMINOS</h3>
+              <span id="glosBadge" class="badge badge-na">Esperando JSON</span>
+            </div>
+
+            <div class="presentacion-toolbar">
+              <span class="section-subtitle">
+                Genera un glosario bilingüe (Español / Inglés / Definición) en <strong>orden alfabético</strong> con los términos clave del programa, competencias y normativa de la guía.
+              </span>
+              <div class="presentacion-actions">
+                <button type="button" id="generateGlosBtn" class="btn-primary">
+                  <span id="generateGlosLabel">Generar Glosario</span>
+                </button>
+                <button type="button" id="copyGlosBtn" class="btn-ghost btn-sm">
+                  Copiar tabla (Word/Excel)
+                </button>
+              </div>
+            </div>
+
+            <div id="glosStatus" class="api-status" style="margin-top: 0; margin-bottom: 12px;" role="status" aria-live="polite"></div>
+
+            <div class="diag-table-wrap">
+              <table id="glosTable" class="diag-table" aria-label="Tabla de glosario de términos">
+                <thead>
+                  <tr>
+                    <th style="width: 22%;">Término (Español)</th>
+                    <th style="width: 22%; text-align: left;">Término (Inglés)</th>
+                    <th style="text-align: left;">Definición técnica</th>
+                  </tr>
+                </thead>
+                <tbody id="glosTableBody">
+                  <tr>
+                    <td colspan="3" style="padding: 18px; color: var(--text-secondary);">
+                      Pulsa <strong>Generar Glosario</strong> para crear los términos técnicos alineados a la guía cargada.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- PH7: 6. BIBLIOGRAFÍA Y WEBGRAFÍA -->
+        <div id="ph7" class="ph-panel" role="region" aria-label="6. Bibliografía y Webgrafía">
+          <section class="glass-card" aria-label="6. Referentes Bibliográficos">
+            <div class="section-header" style="margin-bottom: 10px; padding-bottom: 10px;">
+              <h3>6. REFERENTES BIBLIOGRÁFICOS (BIBLIOGRAFÍA / WEBGRAFÍA)</h3>
+              <span id="biblioBadge" class="badge badge-na">Esperando JSON</span>
+            </div>
+
+            <div class="presentacion-toolbar">
+              <span class="section-subtitle">
+                Genera referentes bibliográficos y webgrafía en formato <strong>APA</strong> organizados por categorías (Normatividad SST/Ambiental, Fundamentos técnicos, Ciencias/Matemáticas y Recursos digitales).
+              </span>
+              <div class="presentacion-actions">
+                <button type="button" id="generateBiblioBtn" class="btn-primary">
+                  <span id="generateBiblioLabel">Generar Bibliografía</span>
+                </button>
+                <button type="button" id="copyBiblioBtn" class="btn-ghost btn-sm">
+                  Copiar texto
+                </button>
+              </div>
+            </div>
+
+            <div id="biblioStatus" class="api-status" style="margin-top: 0; margin-bottom: 12px;" role="status" aria-live="polite"></div>
+
+            <div class="field">
+              <label for="fBiblioTexto">Bibliografía y Webgrafía (editable)</label>
+              <textarea id="fBiblioTexto" class="reflexion-textarea reflexion-textarea-lg" style="min-height: 360px;" placeholder="Aquí aparecerán los referentes bibliográficos categorizados en formato APA..."></textarea>
+            </div>
+          </section>
+        </div>
+
+        <!-- PH8: 7. CONTROL DE DOCUMENTO -->
+        <div id="ph8" class="ph-panel" role="region" aria-label="7. Control de Documento">
+          <section class="glass-card wip-card">
+            <div class="wip-icon" aria-hidden="true">🚧</div>
+            <h3>7. Control de Documento</h3>
+            <p>En construcción</p>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

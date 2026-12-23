@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Herramientas SENA · Inicio</title>
+<meta name="claude:search" content="Portada del demo SENA con tres herramientas de inteligencia artificial para diseño curricular: un analizador de programas en PDF, un proyector de guías de aprendizaje y un editor de ficha de investigación pedagógica. Las llamadas a DeepSeek, OpenAI y Anthropic pasan por un proxy seguro, sin claves en el navegador.">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2433;--mut:#5b6474;--acc:#1f6f5c;--line:#dde1e8;--err:#a12b2b}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:16px 20px;background:var(--card);border-bottom:1px solid var(--line)}
+h1{font-size:18px;margin:0 0 4px} h2{font-size:15px;margin:0 0 8px}
+main{padding:16px 20px;display:grid;gap:14px;max-width:1200px;margin:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.mut{color:var(--mut)}
+button{font:inherit;padding:7px 12px;border-radius:7px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.st{font-size:13px}
+.ok{color:var(--acc)} .bad{color:var(--err)}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.app{text-align:left;padding:14px;border:1px solid var(--line);border-radius:10px;background:#fbfcfd;cursor:pointer}
+.app:hover{border-color:var(--acc)}
+.app.on{border-color:var(--acc);box-shadow:0 0 0 2px rgba(31,111,92,.15)}
+.app b{display:block;font-size:15px;margin-bottom:4px}
+iframe{width:100%;height:82vh;border:1px solid var(--line);border-radius:10px;background:#fff}
+#viewer:empty{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>Herramientas SENA · Inicio</h1>
+  <div class="mut">Las claves de DeepSeek, OpenAI y Anthropic están en el servidor (proxy). Este navegador no las guarda.</div>
+</header>
+<main>
+
+<section class="card" aria-label="Estado del proxy">
+  <h2>Conexión con los servicios de IA</h2>
+  <div class="row"><button id="probar">Comprobar proxy</button></div>
+  <div class="row"><span id="estado" class="st mut">Sin comprobar</span></div>
+</section>
+
+<section class="card" aria-label="Herramientas">
+  <h2>Herramientas</h2>
+  <div class="grid3">
+    <div class="app" data-app="apps/analizador.html">
+      <b>1. Analizador curricular</b>
+      <span class="mut">Extrae programas de formación en PDF y analiza congruencia, pertinencia y DOFA.</span>
+    </div>
+    <div class="app" data-app="apps/proyector/index.html">
+      <b>2. Proyector de Guía de Aprendizaje</b>
+      <span class="mut">Redacta presentación, reflexión, apropiación, evidencias, glosario y bibliografía.</span>
+    </div>
+    <div class="app" data-app="apps/ddd/index.html">
+      <b>3. Edificación de Investigación Pedagógica</b>
+      <span class="mut">Ficha de proyecto por pisos, con revisión de la pregunta y exportación a PDF.</span>
+    </div>
+  </div>
+</section>
+
+<section id="viewer" class="card" aria-label="Herramienta activa"></section>
+</main>
+
+<script>
+(() => {
+  const PROXY = "https://black-fog-d425.hfhoyos.workers.dev";
+  const $ = (id) => document.getElementById(id);
+
+  // Comprueba los tres servicios a través del proxy (sin cabeceras de autorización).
+  $("probar").addEventListener("click", async () => {
+    const pruebas = [
+      ["DeepSeek", PROXY + "/deepseek/models"],
+      ["OpenAI", PROXY + "/openai/v1/models"],
+      ["Anthropic", PROXY + "/anthropic/v1/models"]
+    ];
+    const estado = $("estado");
+    estado.className = "st mut";
+    estado.textContent = "Probando…";
+    const partes = [];
+    let todoOk = true;
+    for (const [nombre, url] of pruebas) {
+      try {
+        const r = await fetch(url);
+        if (r.ok) partes.push(`${nombre}: correcto`);
+        else { todoOk = false; partes.push(`${nombre}: HTTP ${r.status}`); }
+      } catch (e) {
+        todoOk = false;
+        partes.push(`${nombre}: sin conexión`);
+      }
+    }
+    estado.className = "st " + (todoOk ? "ok" : "bad");
+    estado.textContent = partes.join(" · ");
+  });
+
+  // Visor: cada tarjeta carga su herramienta en un marco del mismo artefacto.
+  const viewer = $("viewer");
+  document.querySelectorAll(".app").forEach((card) => card.addEventListener("click", () => {
+    document.querySelectorAll(".app").forEach((c) => c.classList.remove("on"));
+    card.classList.add("on");
+    viewer.innerHTML = "";
+    const f = document.createElement("iframe");
+    f.src = card.dataset.app;
+    f.title = card.querySelector("b").textContent;
+    viewer.appendChild(f);
+    viewer.scrollIntoView({ behavior: "smooth", block: "start" });
+  }));
+})();
+</script>
+</body>
+</html>

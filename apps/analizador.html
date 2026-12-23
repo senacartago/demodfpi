@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Analizador curricular SENA</title>
+<meta name="claude:search" content="Herramienta para subir PDFs de programas de formación del SENA, extraer su información en JSON (perfil de egreso e ingreso, competencias, resultados de aprendizaje, criterios y conocimientos) y preparar un análisis de congruencia, pertinencia y DOFA con DeepSeek. Se usa en el navegador con paneles de tablas y botones de descarga.">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2433;--mut:#5b6474;--acc:#1f6f5c;--warn:#8a5300;--err:#a12b2b;--line:#dde1e8}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:16px 20px;background:var(--card);border-bottom:1px solid var(--line)}
+h1{font-size:18px;margin:0 0 4px} h3{margin:0 0 10px;font-size:15px}
+main{padding:16px 20px;display:grid;gap:14px;max-width:1200px;margin:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+button{font:inherit;padding:7px 12px;border-radius:7px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}
+button.sec{background:#fff;color:var(--acc)}
+button:disabled{opacity:.5;cursor:not-allowed}
+select,input[type=file]{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;max-width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.tag{display:inline-block;padding:1px 7px;border-radius:99px;background:#eef2f7;font-size:12px;color:var(--mut)}
+.warn{color:var(--warn)} .err{color:var(--err)} .mut{color:var(--mut)}
+pre{background:#0f1420;color:#e6edf7;padding:12px;border-radius:8px;overflow:auto;max-height:380px;font-size:12px;white-space:pre-wrap}
+ul{margin:4px 0 0 18px;padding:0} li{margin:2px 0}
+#log{font-size:12px;color:var(--mut);white-space:pre-wrap;max-height:140px;overflow:auto}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:8px 0}
+.tile{border:1px solid var(--line);border-radius:8px;padding:10px;background:#fbfcfd}
+.tv{font-size:20px;font-weight:600}
+.tt{font-size:13px;color:var(--mut)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:700px){.grid2{grid-template-columns:1fr}}
+.bar{display:grid;grid-template-columns:150px 1fr 36px;gap:8px;align-items:center;margin:4px 0;font-size:13px}
+.bt{background:#eef2f7;border-radius:6px;height:10px;overflow:hidden}
+.bf{background:var(--acc);height:100%}
+.dofa{display:grid;grid-template-columns:110px 1fr 1fr;gap:6px;font-size:13px}
+.dh{font-weight:600;color:var(--mut);padding:4px}
+.dq{border:1px solid var(--line);border-radius:8px;padding:8px;background:#fbfcfd}
+.dq b{display:block;margin-bottom:4px}
+h4{margin:6px 0;font-size:14px}
+details summary{cursor:pointer;color:var(--acc);font-weight:600;margin:8px 0}
+</style>
+</head>
+<body>
+<header>
+<h1>Analizador curricular SENA</h1>
+<div class="mut">Extrae la información de los PDF en tu navegador. Los archivos no salen de tu equipo. El análisis con DeepSeek se hace con el script que descargas (abajo), porque esta página no puede llamar a la API.</div>
+</header>
+<main>
+
+<section class="card" id="keySec">
+<h3>0. API key (DeepSeek o Claude)</h3>
+<div class="row" style="margin-bottom:6px"><b style="min-width:110px">Proveedor a usar</b><select id="prov" style="padding:6px"><option value="deepseek">DeepSeek</option><option value="claude">Claude (Anthropic)</option></select></div>
+<div class="row" style="margin-bottom:6px"><b style="min-width:110px">DeepSeek</b><input type="password" id="dsKeyIn" placeholder="API key de DeepSeek" autocomplete="off" style="flex:1;min-width:260px"><button class="sec" id="btnVerDS">Ver</button><button class="sec" id="btnOcultarDS">Ocultar</button><button class="sec" id="btnGuardarDS">Guardar</button><button class="sec" id="btnProbarDS">Probar conexión</button></div>
+<div class="row"><b style="min-width:110px">Claude</b><input type="password" id="clKeyIn" placeholder="API key de Anthropic (sk-ant-...)" autocomplete="off" style="flex:1;min-width:260px"><button class="sec" id="btnVerCL">Ver</button><button class="sec" id="btnOcultarCL">Ocultar</button><button class="sec" id="btnGuardarCL">Guardar</button><button class="sec" id="btnProbarCL">Probar conexión</button></div>
+<div class="mut" style="margin-top:6px">Consíguela en <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener">platform.deepseek.com/api_keys</a> · Claude: <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>. "Guardar" la deja en el almacenamiento de este navegador; no se envía a ningún otro sitio.</div>
+<div id="keyStatus" class="mut" style="margin-top:6px"></div>
+</section>
+
+<section class="card">
+<h3>1. Cargar PDFs y extraer</h3>
+<div class="row">
+<input type="file" id="files" accept="application/pdf" multiple>
+<button id="btnExtract" disabled>Extraer y analizar</button>
+</div>
+<div id="log" class="mut" style="margin-top:8px">Cargando lector de PDF…</div>
+</section>
+
+<section class="card" id="resSec" hidden>
+<h3>2. Resultados</h3>
+<div id="summary"></div>
+<div class="row" style="margin-top:12px">
+<select id="pick"></select>
+</div>
+<details style="margin-top:10px"><summary>Datos JSON extraídos (clic para desplegar)</summary><pre id="jsonView"></pre></details>
+</section>
+
+<section class="card" id="anSec">
+<h3>3. Análisis (congruencia, pertinencia, DOFA)</h3>
+<div class="row">
+<button id="btnAnalyze" disabled hidden>Analizar con el proveedor seleccionado</button>
+<button class="sec" id="btnDlAn" disabled>Descargar análisis (JSON)</button>
+</div>
+<div id="anStatus" class="mut" style="margin-top:8px">Pulsa «Extraer y analizar» después de guardar la API key.</div>
+<div id="anOut" style="margin-top:10px"></div>
+</section>
+<section class="card" id="profSec">
+<h3>4. Análisis por competencias, perfil del instructor y recomendaciones</h3>
+<div id="profOut" class="mut">Se genera al pulsar «Extraer y analizar».</div>
+</section>
+</main>
+
+<script type="text/plain" id="pyscript">#!/usr/bin/env python3
+# analizar_deepseek.py
+# Uso:  DEEPSEEK_API_KEY=... python analizar_deepseek.py programas.json [--comparativo]
+import json, os, sys, urllib.request
+
+KEY = os.environ.get("DEEPSEEK_API_KEY", "").strip()
+if not KEY:
+    sys.exit("Falta la variable de entorno DEEPSEEK_API_KEY")
+
+SYS_UNO = """Eres evaluador curricular experto en diseño de programas de formación del SENA
+(Modelo de Mejora Continua, competencias, Norma de Competencia Laboral, resultados de aprendizaje).
+Analizas solo la información del JSON recibido, extraída de los PDF del programa. Si un dato falta,
+dilo en datos_faltantes; no lo inventes. Evalúa:
+1) CONGRUENCIA interna: coherencia entre ocupaciones y perfil de egreso, competencias, resultados de
+   aprendizaje, criterios, conocimientos, duraciones (horas o meses), perfil de ingreso (grado, edad,
+   nivel) y perfil del instructor.
+2) PERTINENCIA: adecuación del programa a sus ocupaciones y al sector que declara, con base en lo que el
+   documento afirma y en conocimiento general del mercado laboral colombiano. No tienes datos en tiempo real.
+3) DOFA: fortalezas y debilidades internas del diseño; oportunidades y amenazas del entorno.
+Responde SOLO con JSON válido con esta forma:
+{"resumen":"","congruencia":{"puntaje":0,"hallazgos":[]},"pertinencia":{"puntaje":0,"hallazgos":[]},
+ "dofa":{"fortalezas":[],"oportunidades":[],"debilidades":[],"amenazas":[]},
+ "recomendaciones":[],"datos_faltantes":[]}
+Los puntajes van de 0 a 10."""
+
+SYS_CMP = """Eres evaluador curricular experto en programas de formación del SENA. Recibes un resumen de
+varios programas. Compara su coherencia y pertinencia entre sí. Responde SOLO con JSON válido:
+{"convergencias":[],"divergencias":[],"alertas_de_consistencia":[],
+ "dofa_conjunto":{"fortalezas":[],"oportunidades":[],"debilidades":[],"amenazas":[]}}"""
+
+def llamar(system, user):
+    body = json.dumps({
+        "model": "deepseek-chat",
+        "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+        "response_format": {"type": "json_object"},
+        "temperature": 0.2,
+        "max_tokens": 8000,
+    }).encode("utf-8")
+    req = urllib.request.Request(
+        "https://api.deepseek.com/chat/completions", data=body,
+        headers={"Content-Type": "application/json", "Authorization": "Bearer " + KEY})
+    with urllib.request.urlopen(req, timeout=240) as r:
+        j = json.loads(r.read().decode("utf-8"))
+    txt = j["choices"][0]["message"]["content"]
+    try:
+        return json.loads(txt)
+    except Exception:
+        return {"error": "respuesta no JSON", "crudo": txt}
+
+def sin_texto(p):
+    return {k: v for k, v in p.items() if k not in ("texto_fuente",)}
+
+def resumen(p):
+    comp = p.get("competencias", []) or []
+    return {
+        "programa": (p.get("programa") or {}).get("denominacion"),
+        "codigo": (p.get("programa") or {}).get("codigo"),
+        "plantilla": p.get("familia"),
+        "duracion": (p.get("programa") or {}).get("duracion"),
+        "ingreso": {"grado": (p.get("perfil_ingreso") or {}).get("grado"),
+                    "edad_minima": (p.get("perfil_ingreso") or {}).get("edad_minima")},
+        "ocupaciones": [o.get("nombre") for o in ((p.get("perfil_egreso") or {}).get("ocupaciones") or [])],
+        "competencias": [{"codigo": c.get("codigo"), "nombre": c.get("nombre"),
+                          "horas": c.get("duracion_horas")} for c in comp],
+    }
+
+def main():
+    if len(sys.argv) < 2:
+        sys.exit("Uso: python analizar_deepseek.py programas.json [--comparativo]")
+    with open(sys.argv[1], encoding="utf-8") as f:
+        data = json.load(f)
+    progs = data if isinstance(data, list) else [data]
+    if "--comparativo" in sys.argv:
+        user = "Programas a comparar:\n" + json.dumps([resumen(p) for p in progs], ensure_ascii=False)
+        out = llamar(SYS_CMP, user)
+        with open("analisis_comparativo.json", "w", encoding="utf-8") as f:
+            json.dump(out, f, ensure_ascii=False, indent=2)
+        print("Listo: analisis_comparativo.json")
+        return
+    for p in progs:
+        cod = (p.get("programa") or {}).get("codigo") or "sin_codigo"
+        user = "Analiza este programa:\n" + json.dumps(sin_texto(p), ensure_ascii=False)
+        out = llamar(SYS_UNO, user)
+        nombre = "analisis_%s.json" % cod
+        with open(nombre, "w", encoding="utf-8") as f:
+            json.dump(out, f, ensure_ascii=False, indent=2)
+        print("Listo:", nombre)
+
+if __name__ == "__main__":
+    main()
+</script>
+
+<script>
+const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+let pdfReady=null, RESULTS=[], DL=null;
+const $=id=>document.getElementById(id);
+const clean=s=>String(s==null?'':s).replace(/\s+/g,' ').trim();
+const num=(t,re)=>{const m=String(t).match(re);return m?+m[1]:null;};
+const first=(t,re)=>{const m=String(t).match(re);return m?clean(m[1]):'';};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CUT=/^(CONTROL DE CAMBIOS|ELABORADO POR|REVISADO POR|APROBADO POR|HISTORIAL DE)/i;
+const CONN=new Set(['DE','DEL','LA','LAS','LOS','EL','Y','E','EN','A','AL','CON','PARA','POR','O','QUE','SU','SUS','UN','UNA','SEGUN','SIN','ENTRE']);
+const CLASE_RE=/^(B[AÁ]SICA|Laboral|Ciudadana|BioF[IÍ]sica)\b/i;
+
+function ensurePdf(){
+  if(!pdfReady) pdfReady=new Promise((res,rej)=>{
+    const s=document.createElement('script'); s.src=PDFJS+'pdf.min.js';
+    s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js';res();};
+    s.onerror=()=>rej(new Error('No se pudo cargar pdf.js desde cdnjs.'));
+    document.head.appendChild(s);
+  });
+  return pdfReady;
+}
+function log(m){ $('log').textContent+=m+'\n'; }
+
+/* ---------- lectura del PDF por líneas (agrupa por coordenada Y) ---------- */
+function itemsToLines(items){
+  const rows=[];
+  for(const it of items){
+    if(!it.str||!it.str.trim()) continue;
+    const y=it.transform[5], x=it.transform[4];
+    let r=rows.find(r=>Math.abs(r.y-y)<2.5);
+    if(!r){ r={y,items:[]}; rows.push(r); }
+    r.items.push({x,s:it.str,end:x+(it.width||0)});
+  }
+  rows.sort((a,b)=>b.y-a.y);
+  return rows.map(r=>{
+    r.items.sort((a,b)=>a.x-b.x);
+    let out='', last=null;
+    for(const t of r.items){ if(last!==null && t.x-last>5) out+=' '; out+=t.s; last=t.end; }
+    return clean(out);
+  }).filter(Boolean);
+}
+const JUNK=/^(P[aá]gina\s+\d+\s+de\s+\d+|\d{1,2}\/\d{1,2}\/\d{2,4}\s+\d{1,2}:\d{2}.*|SENA|Modelo de|Mejora Continua)$/i;
+function cleanPages(pages){
+  const n=pages.length, freq=new Map();
+  pages.forEach(ls=>new Set(ls).forEach(l=>freq.set(l,(freq.get(l)||0)+1)));
+  const rep=new Set([...freq].filter(([l,c])=>n>=3&&c>=Math.ceil(n*0.5)&&l.length>=12).map(([l])=>l));
+  const out=[];
+  pages.forEach(ls=>ls.forEach(l=>{ if(!JUNK.test(l)&&!rep.has(l)) out.push(l); }));
+  return out;
+}
+
+/* ---------- secciones por número de encabezado ---------- */
+function tokenOf(l){
+  let m=l.match(/^(\d(?:\.\d+)+)\.?(?=\s|$)\s*(.*)$/);
+  if(m) return {key:m[1], rest:m[2]};
+  m=l.match(/^(\d)\.\s+([A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ ,\/()]{3,})\s*$/);
+  if(m) return {key:m[1], rest:m[2]};
+  return null;
+}
+function sectionize(arr){
+  const map={}, idx={}; let cur='_pre'; map[cur]=[];
+  arr.forEach((raw,i)=>{
+    const l=clean(raw); const t=tokenOf(l);
+    if(t){ cur=t.key; if(!(cur in map)){ map[cur]=[]; idx[cur]=i; } if(t.rest) map[cur].push(clean(t.rest)); }
+    else map[cur].push(l);
+  });
+  return {map,idx};
+}
+const CONN_OK=w=>CONN.has(w.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase());
+function toItems(arr){
+  const out=[];
+  for(const raw of arr){
+    const l=clean(raw); if(!l) continue;
+    const start=/^(\d{2}\s|\d{1,2}[.)]\s|RAP\s*\d|[-•*]|\*)/i.test(l);
+    const prev=out[out.length-1];
+    const lastW=prev?prev.t.split(' ').pop():'';
+    if(prev && !start && !/[.;:)]$/.test(prev.t) && (/^[a-záéíóúñ]/.test(l) || CONN_OK(lastW))) prev.t=clean(prev.t+' '+l);
+    else out.push({t:l});
+  }
+  return out.map(o=>clean(o.t.replace(/^(-|•|\*)\s*/,''))).filter(Boolean);
+}
+function filasCod(arr){
+  const out=[], seen=new Set();
+  for(const l of arr){ const m=clean(l).match(/^(\d{4})\s+(.+)$/);
+    if(m && !seen.has(m[1]+m[2])){ seen.add(m[1]+m[2]); out.push({codigo:m[1],nombre:m[2]}); } }
+  return out;
+}
+function filas33(arr){
+  const rows=[]; let cur=null;
+  for(const raw of arr){
+    const l=clean(raw);
+    if(CLASE_RE.test(l)){ cur={t:l}; rows.push(cur); }
+    else if(cur) cur.t=clean(cur.t+' '+l);
+  }
+  return rows.map(r=>{
+    const m=r.t.match(/(\d{1,2})\s+(\d{1,2})\s*$/);
+    return {clase:r.t.split(' ')[0], texto:m?clean(r.t.replace(m[0],'')):r.t,
+      nivel:(r.t.match(/(B[AÁ]SICA SECUNDARIA|MEDIA ACAD[EÉ]MICA)/i)||[])[1]||'', grado:m?+m[1]:null, porcentaje:m?+m[2]:null, completa:!!m};
+  });
+}
+const LBL_PROY=/\b(En lo laboral|En lo empresarial|En el entorno social|En la formaci[oó]n y aprendizaje permanente|En la innovaci[oó]n y desarrollo tecnol[oó]gico)\b/gi;
+function proyeccion(S){
+  const K={'2.3.1':'laboral','2.3.2':'empresarial','2.3.3':'entorno_social','2.3.4':'formacion_aprendizaje_permanente','2.3.5':'innovacion_desarrollo_tecnologico'};
+  const o={};
+  for(const k in K) o[K[k]]=clean((S[k]||[]).join(' ').replace(LBL_PROY,''));
+  return o;
+}
+function endCut(lines,s,e){ for(let i=s+1;i<e;i++) if(CUT.test(clean(lines[i]))) return i; return e; }
+
+/* ---------- plantilla A: 1.1–1.9, 2.x, 3.x y bloques 4.CONTENIDOS ---------- */
+function parseBlockA(bl){
+  const S=sectionize(bl).map;
+  const T=k=>clean((S[k]||[]).join(' '));
+  const items=(k,drop)=>toItems((S[k]||[]).filter(l=>!(drop&&drop.test(clean(l)))));
+  return {
+    codigo: first(T('4.2'),/\b(\d{9})\b/),
+    norma_unidad: clean(T('4.1').replace(/NORMA\s*\/\s*UNIDAD DE COMPETENCIA/i,'')),
+    nombre: clean(T('4.3').replace(/NOMBRE DE LA COMPETENCIA/i,'')),
+    duracion_horas: num(T('4.4'),/(\d+)\s*horas/i),
+    resultados_aprendizaje: toItems([...(S['4.5']||[]).filter(l=>!/^(DENOMINACI[OÓ]N|RESULTADOS DE APRENDIZAJE)$/i.test(clean(l))),...(S['4.4']||[]).filter(l=>!/^(DURACI[OÓ]N|APRENDIZAJE \(Horas\)|DENOMINACI[OÓ]N)/i.test(clean(l)))]),
+    conocimientos:{ proceso: items('4.6.1',/^CONOCIMIENTOS DE PROCESO$/i), saber: items('4.6.2',/^CONOCIMIENTOS DEL SABER$/i) },
+    criterios_evaluacion: items('4.7',/^CRITERIOS DE EVALUACI[OÓ]N$/i),
+    instructor:{
+      requisitos_academicos: items('4.8.1',/^REQUISITOS ACAD[EÉ]MICOS:?$/i),
+      experiencia: items('4.8.2',/^EXPERIENCIA LABORAL:?$/i),
+      competencias: items('4.8.3',/^COMPETENCIAS:?$/i)
+    }
+  };
+}
+function parseA(lines){
+  const firstBlock=lines.findIndex(l=>/^4\.\s*CONTENIDOS CURRICULARES/i.test(l));
+  const GA=lines.slice(0,firstBlock).map(clean);
+  const gen=sectionize(GA), S=gen.map, IX=gen.idx;
+  const T=k=>clean((S[k]||[]).join(' '));
+  const reg=(a,b)=>{ if(IX[a]===undefined) return []; const e=(IX[b]!==undefined&&IX[b]>IX[a])?IX[b]:GA.length; return GA.slice(IX[a],e).filter(Boolean); };
+  const noise14=/^(1\.[789]|Justificaci[oó]n|T[ií]tulo o|certificado que|obtendr[aá]|TECN[OÓ]LOGO$|T[EÉ]CNICO$|TITULADO$)/i;
+  const T15=T('1.5');
+  const sect=reg('1.9','2').join(' ');
+  const programa={
+    denominacion: clean(T('1.1').replace(/^Denominaci[oó]n/i,'').replace(/del Programa:?/i,'')),
+    codigo: first(T('1.2'),/\b(\d{5,9})\b/),
+    version: first(T('1.3'),/\b(\d{1,2})\b/),
+    vigencia:{ inicio: first(T('1.4'),/(\d{2}\/\d{2}\/\d{4}|\bnull\b)/i), fin: first(T('1.4'),/Fecha fin programa:?\s*(.*)$/i) },
+    duracion:{ unidad:'horas', lectiva:num(T('1.4')+' '+T15,/Lectiva:?\s*(\d+)/i), productiva:num(T15,/Productiva:?\s*(\d+)/i), total:num(T15,/Total:?\s*(\d+)/i) },
+    tipo_programa: first(T('1.6'),/(TITULADO|COMPLEMENTARIA|ESPECIALIZACI[OÓ]N)/i),
+    titulo_obtenido: first(reg('1.7','1.8').join(' '),/(TECN[OÓ]LOGO|T[EÉ]CNICO|ESPECIALISTA)/i),
+    justificacion: reg('1.7','1.9').filter(l=>!noise14.test(l)).join(' '),
+    sectores:{
+      economico: first(sect,/Sector econ[oó]mico:?\s*(.*?)(?=\s*Sector clase|\s*Sector locomotora|$)/i),
+      clase_mundial: first(sect,/Sector clase mundial:?\s*(.*?)(?=\s*Sector locomotora|$)/i),
+      locomotora: first(sect,/Sector locomotora:?\s*(.*)$/i)
+    },
+    estrategia_metodologica: reg('1.9','2').filter(l=>!/^(1\.9|2\.0|Sector|Estrategia|metodol)/i.test(l)).join(' ')
+  };
+  const pi_txt=T('3.1.1').replace(/\(si\/no\)/gi,'');
+  const perfil_ingreso={
+    nivel_academico: first(pi_txt,/(MEDIA ACAD[EÉ]MICA|B[AÁ]SICA SECUNDARIA)/i),
+    grado: num(pi_txt,/Grado:?\s*(\d{1,2})/i),
+    requiere_certificacion: first(pi_txt,/Certificaci[oó]n acad[eé]mica\s*(SI|NO)\b/i),
+    requiere_formacion_trabajo: first(pi_txt,/Formaci[oó]n para el[\s\S]*?\b(SI|NO)\b/i),
+    edad_minima: num(T('3.1.2'),/(\d{1,2})\s*a[ñn]os/i),
+    requisitos_adicionales: toItems((S['3.1.3']||[]).filter(l=>!/^Requisitos adicionales/i.test(l))),
+    restricciones: T('3.1.4'),
+    aspectos_actitudinales: T('3.2').replace(/^ASPECTOS ACTITUDINALES.*?INTER[EÉ]S\s*/i,''),
+    competencias_evaluar: filas33(S['3.3']||[]),
+    dotacion: Object.keys(S).filter(k=>/^3\.4\.\d$/.test(k)).sort().map(k=>({rubro:k, contenido:T(k)}))
+  };
+  const perfil_egreso={
+    ocupaciones: filasCod(S['2.1.1']||[]),
+    productos: toItems((S['2.1.2']||[]).filter(l=>!/^PRINCIPALES PRODUCTOS/i.test(clean(l)))),
+    campos_ocupacionales_competencias: filasCod(S['2.1.3']||[]),
+    proyeccion: proyeccion(S),
+    descripcion: T('2.4').replace(/^DESCRIPCI[OÓ]N GENERAL DEL PERFIL DEL EGRESADO\s*/i,'')
+  };
+  const starts=[]; lines.forEach((l,i)=>{ if(/^4\.\s*CONTENIDOS CURRICULARES/i.test(l)) starts.push(i); });
+  const competencias=starts.map((s,k)=>parseBlockA(lines.slice(s, endCut(lines,s,k+1<starts.length?starts[k+1]:lines.length))));
+  return {programa, perfil_egreso, perfil_ingreso, perfil_instructor:null, competencias};
+}
+
+/* ---------- plantilla B: informe "Modelo de Mejora Continua" ---------- */
+function compList(arr){
+  const out=[]; let pending='', last=null;
+  for(const raw of arr){
+    const l=clean(raw);
+    if(/^(C[OÓ]DIGO|DENOMINACI[OÓ]N)/i.test(l)) continue;
+    if(/^999999999/.test(l)){ last={codigo:'999999999', nombre:clean(l.replace(/^999999999/,'')), etapa_practica:true}; out.push(last); pending=''; continue; }
+    const m=l.match(/^(.*?)\s*(\d{9})$/);
+    if(m){ last={codigo:m[2], nombre:clean(pending+' '+m[1])}; out.push(last); pending=''; }
+    else if(!pending && last && /^[a-záéíóúñ]/.test(l)) last.nombre=clean(last.nombre+' '+l);
+    else pending=clean(pending+' '+l);
+  }
+  return out;
+}
+function parseBlockB(bl){
+  const S=sectionize(bl).map;
+  const T=k=>clean((S[k]||[]).join(' '));
+  const head=S['1']||[];
+  let codigo='', version='', nombre='';
+  const hi=head.findIndex(l=>/^\d{9}\s+\d+/.test(l));
+  if(hi>=0){
+    const m=head[hi].match(/^(\d{9})\s+(\d+)\s*(.*)$/);
+    codigo=m[1]; version=m[2];
+    const parts=[m[3]];
+    for(let j=hi+1;j<head.length && !/DURACI/i.test(head[j]);j++) parts.push(head[j]);
+    nombre=clean(parts.join(' '));
+  }
+  const drop=/^(DENOMINACI[OÓ]N|RESULTADOS DE APRENDIZAJE|CONOCIMIENTOS DE (CONCEPTOS Y PRINCIPIOS|PROCESO))$/i;
+  const items=k=>toItems((S[k]||[]).filter(l=>!drop.test(clean(l))));
+  let crit=(S['4']||[]).filter(l=>!/^CRITERIOS DE EVALUACI[OÓ]N$/i.test(clean(l)));
+  const sin=crit.some(l=>/No se encontro informaci/i.test(l));
+  crit=crit.filter(l=>!/No se encontro informaci/i.test(l));
+  return {
+    codigo, version_ncl:version, nombre,
+    duracion_horas:num(head.join(' '),/(\d+)\s*horas/i),
+    resultados_aprendizaje:items('2'),
+    conocimientos:{ conceptos:items('3.1'), proceso:items('3.2') },
+    criterios_evaluacion:toItems(crit),
+    sin_contenido:sin
+  };
+}
+function seg(arr,startRe,endRe){
+  const s=arr.findIndex(l=>startRe.test(l)); if(s<0) return [];
+  let e=arr.length; if(endRe){ const f=arr.findIndex((l,i)=>i>s&&endRe.test(l)); if(f>=0) e=f; }
+  const rest=clean(arr[s].replace(startRe,''));
+  return [rest,...arr.slice(s+1,e)].map(clean).filter(Boolean);
+}
+function parseB(lines){
+  const starts=[]; lines.forEach((l,i)=>{ if(/^1\.\s*CONTENIDOS CURRICULARES/i.test(l)) starts.push(i); });
+  const G=lines.slice(0,starts[0]===undefined?lines.length:starts[0]).map(clean);
+  const J=clean(G.join(' '));
+  const cm=J.match(/\b(\d{6})\s+([A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ ]+?)(?=\s+(?:VERSI|ESTADO|Vigencia|DURACI|Fecha|NIVEL|Lectiva|Total|Pr[aá]ctica)|\s*$)/);
+  const Hd=J.split(/JUSTIFICACI[OÓ]N/i)[0];
+  const meses=[...Hd.matchAll(/(\d+)\s*meses/gi)].map(x=>+x[1]);
+  const instr=G.slice(G.findIndex(l=>/^PERFIL T[EÉ]CNICO DEL INSTRUCTOR/i.test(l))+1, G.findIndex(l=>/^Centrada/i.test(l))>0?G.findIndex(l=>/^Centrada/i.test(l)):G.length);
+  const sub=(a,b)=>{ const i=instr.findIndex(l=>a.test(l)); if(i<0) return ''; const j=b?instr.findIndex((l,k)=>k>i&&b.test(l)):-1; return clean(instr.slice(i,j>i?j:instr.length).join(' ')); };
+  const ie=G.findIndex(l=>/^Centrada/i.test(l));
+  const programa={
+    denominacion: cm?cm[2]:'', codigo: cm?cm[1]:'',
+    version: first(J,/VERSI[OÓ]N:?\s*(\d+)/i),
+    estado: first(J,/ESTADO:?\s*(EN EJECUCI[OÓ]N)/i),
+    vigencia:{ inicio: first(J,/Fecha Inicio\s*(\d{2}\/\d{2}\/\d{4})/i), fin: first(J,/Fecha Fin\s*(.{0,60}?)(?=\s+(?:DURACI|Lectiva|Pr[aá]ctica|Total|NIVEL)|$)/i) },
+    duracion:{ unidad:'meses', lectiva:meses[0]??null, productiva:meses[1]??null, total:meses[2]??null },
+    tipo_programa: /FORMACI[OÓ]N TITULADA/i.test(J)?'TITULADO':'',
+    nivel_formacion: first(Hd,/NIVEL DE FORMACI[OÓ]N:?\s*(OPERARIO|T[EÉ]CNICO|TECN[OÓ]LOGO)/i),
+    competencias_listadas: compList(seg(G,/^COMPETENCIAS A DESARROLLAR/i,/^PERFIL T[EÉ]CNICO DEL INSTRUCTOR/i)),
+    justificacion: seg(G,/^NIVEL DE FORMACI[OÓ]N/i,/^REQUISITOS DE/i).filter(l=>!/^(OPERARIO|T[EÉ]CNICO|TECN[OÓ]LOGO|JUSTIFICACI[OÓ]N:?)$/i.test(l)).join(' ')
+  };
+  const perfil_egreso={ descripcion: seg(G,/^DESCRIPCI[OÓ]N:?/i,/^COMPETENCIAS A DESARROLLAR/i).join(' ') };
+  const perfil_ingreso={ requisitos_ingreso: seg(G,/^REQUISITOS DE/i,/^DESCRIPCI[OÓ]N:?/i).join(' ') };
+  const perfil_instructor={
+    requisitos_academicos: sub(/^Requisitos/i,/^Experiencia/i),
+    experiencia: sub(/^Experiencia/i,/^Competencias/i),
+    competencias: sub(/^Competencias/i,null),
+    texto_completo: instr.join(' ')
+  };
+  const competencias=starts.map((s,k)=>{ const e=k+1<starts.length?starts[k+1]:lines.length; return parseBlockB(lines.slice(s,endCut(lines,s,e))); });
+  return {programa, perfil_egreso, perfil_ingreso, perfil_instructor,
+    estrategia_metodologica: ie>=0?clean(G.slice(ie).join(' ')):'', competencias};
+}
+
+/* ---------- control de calidad y avisos ---------- */
+function revisar(p){
+  const R=[]; const add=m=>R.push(m);
+  const P=p.programa||{}, d=P.duracion||{}, comp=p.competencias||[];
+  if(!P.denominacion) add('Denominación del programa no detectada.');
+  if(!P.codigo) add('Código del programa no detectado.');
+  if(P.vigencia && /null/i.test(P.vigencia.inicio||'')) add('Fecha de inicio en el original: "null".');
+  if(!comp.length) add('No se detectó ningún bloque de competencia.');
+  if(d.lectiva!=null && d.productiva!=null && d.total!=null && d.lectiva+d.productiva!==d.total)
+    add(`Etapas (${d.lectiva} + ${d.productiva}) no suman el total ${d.total}.`);
+  if(p.familia==='A'){
+    const pi=p.perfil_ingreso||{}, f=pi.competencias_evaluar||[];
+    if(f.length){
+      const suma=f.reduce((a,x)=>a+(x.porcentaje||0),0);
+      if(suma!==100) add(`Porcentajes de 3.3 suman ${suma}; puede haber filas cortadas (${f.filter(x=>!x.completa).length} sin datos completos).`);
+      const otro=f.filter(x=>x.grado!=null&&pi.grado!=null&&x.grado!==pi.grado).length;
+      if(otro) add(`${otro} fila(s) de 3.3 con grado distinto al de ingreso (${pi.grado}).`);
+    } else add('Tabla 3.3 no detectada.');
+    if(!pi.nivel_academico) add('Nivel académico de ingreso no detectado.');
+    if(pi.edad_minima==null) add('Edad mínima no detectada.');
+    if(d.total!=null){
+      const sumaH=comp.filter(c=>c.codigo!=='999999999').reduce((a,c)=>a+(c.duracion_horas||0),0);
+      add(`info: horas de competencias detectadas = ${sumaH}; etapa lectiva = ${d.lectiva}. No es concluyente si faltan bloques.`);
+    }
+  } else {
+    add('info: plantilla B (informe): sin perfil de egreso/ingreso numerados; duración en meses.');
+  }
+  const seen={};
+  comp.forEach((c,i)=>{
+    const tag='Competencia '+(c.codigo||('#'+(i+1)));
+    if(!c.codigo) add(tag+': sin código.');
+    seen[c.codigo]=(seen[c.codigo]||0)+1;
+    if(c.duracion_horas==null) add(tag+': sin duración.');
+    if(!(c.resultados_aprendizaje||[]).length) add(tag+': sin resultados de aprendizaje.');
+    if(!(c.criterios_evaluacion||[]).length) add(tag+': sin criterios de evaluación.');
+    if(c.sin_contenido) add(tag+': el original dice "no se encontró información de contenidos" (bloque incompleto).');
+    if(/POR DEFINIR/i.test(JSON.stringify(c))) add(tag+': contiene "POR DEFINIR".');
+    const sp=[...(c.resultados_aprendizaje||[]),...(c.criterios_evaluacion||[])].filter(t=>t.length>40&&!/[.;:)]$/.test(t)).length;
+    if(sp) add(tag+': '+sp+' ítem(es) sin punto final; posible corte o unión de ítems.');
+  });
+  Object.keys(seen).forEach(k=>{ if(seen[k]>1) add('Código '+k+' aparece '+seen[k]+' veces en bloques.'); });
+  const listed=(P.competencias_listadas||[]);
+  if(listed.length){
+    if(listed.some(c=>c.etapa_practica)) add('info: la lista incluye la etapa práctica (999999999), que no es una competencia con bloque.');
+    const dupL={}; listed.forEach(c=>dupL[c.codigo]=(dupL[c.codigo]||0)+1);
+    Object.keys(dupL).forEach(k=>{ if(dupL[k]>1&&k!=='999999999') add('En la lista de competencias, '+k+' aparece '+dupL[k]+' veces.'); });
+    const enBloques=new Set(comp.map(c=>c.codigo));
+    listed.filter(c=>c.codigo!=='999999999'&&!enBloques.has(c.codigo)).forEach(c=>add('Competencia listada '+c.codigo+' sin bloque de contenidos en el documento leído.'));
+  }
+  add('info: el texto no incluye resaltados de color, tachados ni casillas; revisa visualmente si importan.');
+  return R;
+}
+
+/* ---------- flujo principal ---------- */
+function buildProgram(name,pages,n){
+  const lines=cleanPages(pages);
+  const isA=lines.some(l=>/^4\.\s*CONTENIDOS CURRICULARES/i.test(l));
+  const isB=lines.some(l=>/^1\.\s*CONTENIDOS CURRICULARES/i.test(l));
+  let p;
+  if(isA) p=parseA(lines);
+  else if(isB) p=parseB(lines);
+  else p={programa:{},perfil_egreso:{},perfil_ingreso:{},competencias:[],error:'Plantilla no reconocida'};
+  p.archivo=name; p.familia=isA?'A':(isB?'B':'desconocida'); p.paginas=n;
+  p.extraido_en=new Date().toISOString();
+  p.texto_fuente=lines.join('\n');
+  p._revision=revisar(p);
+  return p;
+}
+async function readPdf(file){
+  const data=await file.arrayBuffer();
+  const doc=await pdfjsLib.getDocument({data}).promise;
+  const pages=[];
+  for(let i=1;i<=doc.numPages;i++){
+    const page=await doc.getPage(i);
+    const tc=await page.getTextContent();
+    pages.push(itemsToLines(tc.items));
+  }
+  return {pages,n:doc.numPages};
+}
+$('btnExtract').onclick=async()=>{
+  const files=[...$('files').files];
+  if(!files.length){ log('Selecciona al menos un PDF.'); return; }
+  $('btnExtract').disabled=true; RESULTS=[]; $('log').textContent='';
+  try{
+    for(const f of files){
+      log('Leyendo '+f.name+' …');
+      const {pages,n}=await readPdf(f);
+      const p=buildProgram(f.name,pages,n);
+      RESULTS.push(p);
+      log('  → '+(p.programa.denominacion||'(sin nombre)')+' | plantilla '+p.familia+' | bloques: '+(p.competencias||[]).length+' | avisos: '+p._revision.length);
+    }
+    renderResults();
+    await analizarTodo();
+  }catch(e){ log('Error: '+e.message); }
+  finally{ $('btnExtract').disabled=false; }
+};
+$('files').onchange=()=>{ $('btnExtract').disabled=!$('files').files.length; };
+
+function renderResults(){
+  $('resSec').hidden=false;
+  $('btnAnalyze').disabled=false;
+  const rows=RESULTS.map(p=>{
+    const d=(p.programa||{}).duracion||{};
+    const dur=d.total!=null?d.total+(d.unidad==='meses'?' meses':' h'):'—';
+    return `<tr><td>${esc(p.archivo)}</td><td>${esc((p.programa||{}).denominacion||'')}</td><td>${esc((p.programa||{}).codigo||'')}</td><td>${esc(p.familia)}</td><td>${dur}</td><td>${(p.competencias||[]).length}</td><td class="warn">${p._revision.length}</td></tr>`;
+  }).join('');
+  $('summary').innerHTML=`<table><thead><tr><th>Archivo</th><th>Programa</th><th>Código</th><th>Plantilla</th><th>Duración</th><th>Bloques</th><th>Avisos</th></tr></thead><tbody>${rows}</tbody></table>`;
+  $('pick').innerHTML=RESULTS.map((p,i)=>`<option value="${i}">${esc((p.programa||{}).denominacion||p.archivo)}</option>`).join('');
+  showPick();
+}
+function showPick(){
+  const p=RESULTS[+$('pick').value]; if(!p) return;
+  const v=Object.assign({},p,{texto_fuente:`(${p.texto_fuente.length} caracteres; incluido en la descarga)`});
+  $('jsonView').textContent=JSON.stringify(v,null,2);
+}
+$('pick').onchange=showPick;
+
+/* ---------- descargas (capacidad "downloads") ---------- */
+async function getDL(){ if(DL===null){ try{ DL=await claude.use('downloads'); }catch(e){ DL=false; } } return DL; }
+async function save(filename,text){
+  const dl=await getDL();
+  if(!dl){ alert_text(filename); return; }
+  try{ await dl.save({filename, data:text}); }
+  catch(e){ log('No se guardó '+filename+': '+e.message); }
+}
+function alert_text(filename){ log('La descarga de '+filename+' no está disponible en esta vista. Usa "Copiar script" o copia el JSON desde la vista.'); }
+
+
+
+
+
+/* ---------- API key y análisis con DeepSeek ---------- */
+const DS_URL='https://api.deepseek.com/chat/completions';
+const KEY_STORE_DS='sena_deepseek_key', KEY_STORE_CL='sena_claude_key';
+let ANALYSIS=[], ANALYSIS_CMP=null;
+const SYS_UNO=`Eres evaluador curricular experto en diseño de programas de formación del SENA (Modelo de Mejora Continua, competencias, Norma de Competencia Laboral, resultados de aprendizaje).
+Analizas solo la información del JSON recibido, extraída de los PDF del programa. Si un dato falta, dilo en datos_faltantes; no lo inventes. Evalúa:
+1) CONGRUENCIA interna: coherencia entre ocupaciones y perfil de egreso, competencias, resultados de aprendizaje, criterios, conocimientos, duraciones, perfil de ingreso y perfil del instructor.
+2) PERTINENCIA: adecuación del programa a sus ocupaciones y al sector que declara, con base en lo que el documento afirma y en conocimiento general del mercado laboral colombiano. No tienes datos en tiempo real.
+3) DOFA: fortalezas y debilidades internas del diseño; oportunidades y amenazas del entorno.
+Responde SOLO con JSON válido con esta forma:
+{"resumen":"","congruencia":{"puntaje":0,"hallazgos":[]},"pertinencia":{"puntaje":0,"hallazgos":[]},"dofa":{"fortalezas":[],"oportunidades":[],"debilidades":[],"amenazas":[]},"recomendaciones":[],"datos_faltantes":[]}
+Los puntajes van de 0 a 10. Sé conciso: máximo 6 elementos por lista y frases breves, para que el JSON quede completo.
+Además, en el JSON agrega: dentro de "congruencia" la clave "contradicciones" (lista de textos breves que indiquen qué elementos del programa se contradicen entre sí, citando ambos); la clave "alineacion_dios" (objeto con digitalizacion, innovacion, oferta_pertinente y sostenibilidad, cada una de 0 a 10, según cuánto el programa responde a ese eje); y la clave "alineacion_dfpi" (lista de objetos con "reto" y "evidencia"), incluyendo solo retos con evidencia en el documento.
+Marco de referencia. Estrategia DIOS: Digitalización (herramientas tecnológicas, IA y análisis de datos en la enseñanza); Innovación (formación técnica y tecnológica articulada con universidades, centros de investigación y aliados); Oferta Pertinente (ajuste a necesidades productivas regionales, mercado laboral y participación empresarial); Sostenibilidad (continuidad, control de recursos, transparencia y enfoque digital sostenible). Retos DFPI 2026-2030: 01 Velocidad; 02 Digitalización; 03 Virtualidad; 04 Diseño curricular; 05 Oferta pertinente; 06 Innovación; 07 Programación; 08 Programa bienestar; 09 Deserción; 10 Capacitación de instructores; 11 Alianzas nacionales e internacionales; 12 Relaciones corporativas; 13 Especialización de centros.`;
+const SYS_CMP=`Eres evaluador curricular experto en programas de formación del SENA. Recibes un resumen de varios programas. Compara su coherencia y pertinencia entre sí. Responde SOLO con JSON válido:
+{"convergencias":[],"divergencias":[],"alertas_de_consistencia":[],"dofa_conjunto":{"fortalezas":[],"oportunidades":[],"debilidades":[],"amenazas":[]}}`;
+function getKey(pv){ const p=pv||$('prov').value; return (p==='claude'?$('clKeyIn'):$('dsKeyIn')).value.trim(); }
+function setKeyStatus(t,cls){ const e=$('keyStatus'); e.textContent=t; e.className=cls||'mut'; }
+function setAn(t){ $('anStatus').textContent=t; }
+function mensajeErr(e){ return (e instanceof TypeError) ? 'No hubo conexión con el servicio de IA. Probablemente el navegador o la política de la página bloquean la llamada desde aquí. Usa el script descargable (botón de la sección 2).' : (e.message||String(e)); }
+async function llamarDS(system,user,pv){
+  const prov=pv||$('prov').value, key=getKey(prov);
+  if(!key) throw new Error('Falta la API key.');
+  if(prov!=='claude') return llamarDSOld(system,user);
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({model:'claude-sonnet-5-6',max_tokens:8000,system:system,messages:[{role:'user',content:user}]})});
+  if(!r.ok) throw new Error('Claude respondió '+r.status+': '+(await r.text()).slice(0,300));
+  const j=await r.json(); const txt=(j.content||[]).map(b=>b.text||'').join('');
+  const m=txt.match(/\{[\s\S]*\}/);
+  try{ return JSON.parse(m?m[0]:txt); }catch(e){ return {error:'respuesta no JSON (posiblemente truncada por el límite de longitud)', crudo:txt}; }
+}
+async function llamarDSOld(system,user){
+  const key=getKey('deepseek'); if(!key) throw new Error('Falta la API key.');
+  const r=await fetch(DS_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+    body:JSON.stringify({model:'deepseek-chat',messages:[{role:'system',content:system},{role:'user',content:user}],response_format:{type:'json_object'},temperature:0.2,max_tokens:8000})});
+  if(!r.ok) throw new Error('DeepSeek respondió '+r.status+': '+(await r.text()).slice(0,300));
+  const j=await r.json(); const txt=j.choices[0].message.content;
+  try{ return JSON.parse(txt); }catch(e){ return {error:'respuesta no JSON (posiblemente truncada por el límite de longitud)', crudo:txt}; }
+}
+function resumenP(p){
+  const P=p.programa||{}, pi=p.perfil_ingreso||{}, pe=p.perfil_egreso||{}, comp=p.competencias||[];
+  return {programa:P.denominacion,codigo:P.codigo,plantilla:p.familia,duracion:P.duracion,
+    ingreso:{grado:pi.grado,edad_minima:pi.edad_minima},
+    ocupaciones:(pe.ocupaciones||[]).map(o=>o.nombre),
+    competencias:comp.map(c=>({codigo:c.codigo,nombre:c.nombre,horas:c.duracion_horas}))};
+}
+function sinTexto(p){ const o=Object.assign({},p); delete o.texto_fuente; return o; }
+const ul=a=>Array.isArray(a)&&a.length?'<ul>'+a.map(x=>'<li>'+esc(typeof x==='string'?x:JSON.stringify(x))+'</li>').join('')+'</ul>':'<span class="mut">—</span>';
+function renderAnOld(){
+  const html=ANALYSIS.map(r=>{
+    const a=r.analisis||{}, d=a.dofa||{};
+    if(a.error) return `<div class="card"><h3>${esc(r.programa)}</h3><div class="err">${esc(a.error)}</div><pre>${esc(a.crudo||'')}</pre></div>`;
+    return `<div class="card"><h3>${esc(r.programa)} <span class="tag">${esc(r.codigo)}</span></h3><p>${esc(a.resumen||'')}</p>
+<table>
+<tr><th style="width:200px">Congruencia (${esc(a.congruencia&&a.congruencia.puntaje)}/10)</th><td>${ul(a.congruencia&&a.congruencia.hallazgos)}</td></tr>
+<tr><th>Pertinencia (${esc(a.pertinencia&&a.pertinencia.puntaje)}/10)</th><td>${ul(a.pertinencia&&a.pertinencia.hallazgos)}</td></tr>
+<tr><th>Fortalezas</th><td>${ul(d.fortalezas)}</td></tr>
+<tr><th>Oportunidades</th><td>${ul(d.oportunidades)}</td></tr>
+<tr><th>Debilidades</th><td>${ul(d.debilidades)}</td></tr>
+<tr><th>Amenazas</th><td>${ul(d.amenazas)}</td></tr>
+<tr><th>Recomendaciones</th><td>${ul(a.recomendaciones)}</td></tr>
+<tr><th>Datos faltantes</th><td>${ul(a.datos_faltantes)}</td></tr></table></div>`;
+  }).join('');
+  let cmp='';
+  if(ANALYSIS_CMP){ const c=ANALYSIS_CMP, d=c.dofa_conjunto||{};
+    cmp=`<div class="card"><h3>Comparativo</h3><table>
+<tr><th style="width:200px">Convergencias</th><td>${ul(c.convergencias)}</td></tr>
+<tr><th>Divergencias</th><td>${ul(c.divergencias)}</td></tr>
+<tr><th>Alertas de consistencia</th><td>${ul(c.alertas_de_consistencia)}</td></tr>
+<tr><th>Fortalezas (conjunto)</th><td>${ul(d.fortalezas)}</td></tr>
+<tr><th>Oportunidades (conjunto)</th><td>${ul(d.oportunidades)}</td></tr>
+<tr><th>Debilidades (conjunto)</th><td>${ul(d.debilidades)}</td></tr>
+<tr><th>Amenazas (conjunto)</th><td>${ul(d.amenazas)}</td></tr></table></div>`; }
+  $('anOut').innerHTML=html+cmp;
+  $('btnDlAn').disabled=!ANALYSIS.length;
+}
+function riesgoP(p){
+  const txt=p.texto_fuente||'', hoy=new Date().getFullYear();
+  const m=String(((p.programa||{}).vigencia||{}).inicio||'').match(/(\d{4})/);
+  const antig=m?hoy-(+m[1]):null;
+  const ys=[...txt.matchAll(/(?:Ley|Decreto|Resoluci[oó]n|NTC|RETIE|NIIF|Norma)[^\n]{0,60}?\b((?:19|20)\d{2})\b/gi)].map(x=>+x[1]);
+  const maxY=ys.length?Math.max(...ys):null;
+  const norma=maxY?hoy-maxY:null;
+  const items=[];
+  (p.competencias||[]).forEach(c=>{ const k=c.conocimientos||{};
+    [...(c.resultados_aprendizaje||[]),...(k.saber||[]),...(k.proceso||[]),...(k.conceptos||[])].forEach(t=>items.push(t)); });
+  const RX=/(NIIF|software|digital|electr[oó]nic|inteligencia artificial|\bIA\b|nube|RETIE|tecnol|herramienta|automati|Excel)/i;
+  const rot=items.length?items.filter(t=>RX.test(t)).length/items.length:null;
+  let pts=0,n=0;
+  if(antig!=null){n++; pts+=antig>10?2:antig>5?1:0;}
+  if(norma!=null){n++; pts+=norma>8?2:norma>4?1:0;}
+  if(rot!=null){n++; pts+=rot>0.4?2:rot>0.2?1:0;}
+  const nivel=!n?'No determinable':(pts/(n*2)>=0.6?'Alto':pts/(n*2)>=0.3?'Medio':'Bajo');
+  return {pts,maxPts:n*2,nItems:items.length,nRot:items.filter(t=>RX.test(t)).length,antig,norma_anios:norma,ys_max:maxY,rotacion:rot==null?null:Math.round(rot*100),nivel,
+    nota:'Estimación heurística a partir del texto del PDF; conviene validarla con instructores o con el sector.'};
+}
+function dofaGrid(d){
+  return `<div class="dofa"><div class="dh"></div><div class="dh">Ayuda</div><div class="dh">Dificulta</div>
+<div class="dh">Interno</div><div class="dq"><b>Fortalezas</b>${ul(d.fortalezas)}</div><div class="dq"><b>Debilidades</b>${ul(d.debilidades)}</div>
+<div class="dh">Externo</div><div class="dq"><b>Oportunidades</b>${ul(d.oportunidades)}</div><div class="dq"><b>Amenazas</b>${ul(d.amenazas)}</div></div>`;
+}
+function renderAn(){
+  const ejes=[['digitalizacion','Digitalización'],['innovacion','Innovación'],['oferta_pertinente','Oferta pertinente'],['sostenibilidad','Sostenibilidad']];
+  const tile=(t,v,sub)=>`<div class="tile"><div class="tv">${v}</div><div class="tt">${t}</div><div class="mut" style="font-size:12px">${sub}</div></div>`;
+  const sc=x=>(x==null||x==='')?'—':esc(x)+'/10';
+  const dash=ANALYSIS.map((r,i)=>{
+    const a=r.analisis||{};
+    if(a.error) return `<div class="card"><h3>${esc(r.programa)}</h3><div class="err">${esc(a.error)}</div></div>`;
+    const p=RESULTS[i]||{}, R=riesgoP(p);
+    const cg=a.congruencia||{}, pe=a.pertinencia||{}, dios=a.alineacion_dios||cg.alineacion_dios||{}, dfpi=Array.isArray(a.alineacion_dfpi)?a.alineacion_dfpi:(Array.isArray(cg.alineacion_dfpi)?cg.alineacion_dfpi:[]);
+    const contr=Array.isArray(cg.contradicciones)?cg.contradicciones.length:null;
+    const rc=R.nivel==='Alto'?'err':R.nivel==='Medio'?'warn':'';
+    const bars=ejes.map(([k,l])=>{ const v=Number(dios[k]); const ok=dios[k]!=null&&!isNaN(v); const w=ok?Math.max(0,Math.min(10,v))*10:0; return `<div class="bar"><span>${l}</span><div class="bt"><div class="bf" style="width:${w}%"></div></div><b>${ok?esc(v):'—'}</b></div>`; }).join('');
+    const chips=dfpi.length?dfpi.map(x=>`<span class="tag">${esc(x.reto||'')}</span>`).join(' '):'<span class="mut">Sin retos con evidencia en el documento</span>';
+    return `<div class="card">
+<h3>${esc(r.programa)} <span class="tag">${esc(r.codigo)}</span></h3>
+<div class="tiles">${tile('Congruencia interna',sc(cg.puntaje),contr==null?'contradicciones no reportadas':contr+' contradicción(es)')}${tile('Pertinencia',sc(pe.puntaje),'juicio con evidencia del documento')}${tile('Riesgo de envejecimiento',`<span class="${rc}">${esc(R.nivel)}</span>`,R.antig!=null?'Diseño de '+R.antig+' años':'antigüedad no detectada')}</div>
+<div class="grid2"><div><h4>Alineación con DIOS</h4>${bars}</div><div><h4>Retos DFPI</h4><div>${chips}</div></div></div>
+<p class="mut" style="font-size:12px">Riesgo: norma citada más reciente de ${R.ys_max??'—'}; contenido de alta rotación ${R.rotacion??'—'}%. ${esc(R.nota)}</p>
+</div>`;
+  }).join('');
+  const dofa=ANALYSIS.map(r=>{ const a=r.analisis||{}; if(a.error) return ''; return `<div class="card"><h3>DOFA · ${esc(r.programa)}</h3>${dofaGrid(a.dofa||{})}</div>`; }).join('');
+  let cmp='';
+  if(ANALYSIS_CMP){ const c=ANALYSIS_CMP;
+    cmp=`<div class="card"><h3>Comparativo</h3><table>
+<tr><th style="width:200px">Convergencias</th><td>${ul(c.convergencias)}</td></tr>
+<tr><th>Divergencias</th><td>${ul(c.divergencias)}</td></tr>
+<tr><th>Alertas de consistencia</th><td>${ul(c.alertas_de_consistencia)}</td></tr></table>
+<h4>DOFA conjunta</h4>${dofaGrid(c.dofa_conjunto||{})}</div>`; }
+  $('anOut').innerHTML=dash+leyendaHtml()+dofa+cmp+`<details><summary>Análisis en JSON (clic para desplegar)</summary><pre>${esc(JSON.stringify({programas:ANALYSIS,comparativo:ANALYSIS_CMP},null,2))}</pre></details>`;
+  $('btnDlAn').disabled=!ANALYSIS.length;
+}
+function leyendaHtml(){
+  const sc=x=>(x==null||x==='')?'—':esc(x)+'/10';
+  const ul=a=>Array.isArray(a)&&a.length?'<ul>'+a.map(x=>'<li>'+esc(typeof x==='string'?x:JSON.stringify(x))+'</li>').join('')+'</ul>':'<span class="mut">—</span>';
+  const lect=ANALYSIS.map((r,i)=>{
+    const a=r.analisis||{}; if(a.error) return '';
+    const p=RESULTS[i]||{}, cg=a.congruencia||{}, pe=a.pertinencia||{}, R=riesgoP(p);
+    const contr=Array.isArray(cg.contradicciones)?cg.contradicciones:[];
+    let norma='';
+    if(R.ys_max!=null){ const re=/(?:Ley|Decreto|Resoluci[oó]n|NTC|RETIE|NIIF|Norma)[^\n]{0,60}?\b((?:19|20)\d{2})\b/gi, txt=p.texto_fuente||''; let m; while((m=re.exec(txt))){ if(+m[1]===R.ys_max){ norma=m[0].replace(/\s+/g,' '); break; } } }
+    const antig=R.antig!=null?'antigüedad '+R.antig+' años':'antigüedad no detectada (sin fecha de inicio)';
+    const nrm=R.norma_anios!=null?'norma más reciente citada: "'+esc(norma)+'" (hace '+R.norma_anios+' años)':'sin norma con año citada';
+    const rot=R.rotacion!=null?R.rotacion+'% de contenido de alta rotación ('+R.nRot+' de '+R.nItems+' ítems con palabras clave)':'sin ítems para medir rotación';
+    return `<div class="prog-an"><h4>${esc(r.programa)}</h4>
+<p><b>Congruencia ${sc(cg.puntaje)}.</b> Puntaje asignado por el modelo según sus hallazgos de coherencia. Contradicciones marcadas (${contr.length}):</p>${ul(contr)}
+<p><b>Pertinencia ${sc(pe.puntaje)}.</b> Puntaje asignado por el modelo con estos argumentos, sin datos actuales del mercado:</p>${ul(pe.hallazgos)}
+<p><b>Riesgo de envejecimiento: ${esc(R.nivel)}.</b> ${antig}; ${nrm}; ${rot}. Suma ${R.pts} de ${R.maxPts} puntos posibles (Bajo menos de 30%, Medio de 30% a 60%, Alto 60% o más).</p></div>`;
+  }).join('');
+  return `<div class="card"><h3>Análisis de cada indicador.</h3>${lect}</div>`;
+}
+function leyendaHtmlOld(){
+  const sc=x=>(x==null||x==='')?'—':esc(x)+'/10';
+  const lect=ANALYSIS.map((r,i)=>{
+    const a=r.analisis||{}; if(a.error) return '';
+    const cg=a.congruencia||{}, pe=a.pertinencia||{}, R=riesgoP(RESULTS[i]||{});
+    const n=Array.isArray(cg.contradicciones)?cg.contradicciones.length:0;
+    return `<p><b>${esc(r.programa)}:</b> congruencia ${sc(cg.puntaje)} con ${n} contradicción(es) reportada(s); pertinencia ${sc(pe.puntaje)}, estimada sin datos actuales del mercado; riesgo ${esc(R.nivel)}${R.norma_anios!=null?' (norma más reciente citada de hace '+R.norma_anios+' años)':''}${R.rotacion!=null?', con '+R.rotacion+'% de contenido de alta rotación':''}.</p>`;
+  }).join('');
+  return `<div class="card"><h3>Cómo leer el panel</h3><ul>
+<li><b>Congruencia interna</b>: coherencia entre ocupación, perfil, competencias, resultados, criterios y duraciones. Las contradicciones son pares de elementos que el modelo marcó como incompatibles; revisa cada una.</li>
+<li><b>Pertinencia</b>: juicio del modelo sobre si el programa responde a sus ocupaciones y sector. Sin datos actuales del mercado es una estimación, no una verificación.</li>
+<li><b>Riesgo de envejecimiento</b>: heurística local con la antigüedad del diseño, el año de la norma más reciente citada y la proporción de contenido de alta rotación. Indica prioridad de revisión, no un veredicto.</li>
+<li><b>DIOS y DFPI</b>: evidencia que el modelo encontró en el documento para cada eje y reto.</li></ul>
+<h4>Lectura por programa</h4>${lect}</div>`;
+}
+const SYS_PERFIL=`Eres evaluador curricular experto en la Formación Profesional Integral (FPI) del SENA. Evalúa si el perfil de instructor exigido en el programa es pertinente para impartir sus competencias, considerando la naturaleza de cada competencia (técnica, clave o transversal, etapa práctica) y el enfoque de formación por competencias y proyectos del SENA. Usa solo la información del JSON; si falta algo, dilo. Responde SOLO con JSON válido:
+{"pertinente_FPI":"sí|parcial|no","justificacion":"","fortalezas":[],"brechas":[],"recomendaciones":[]}
+Sé conciso: máximo 6 elementos por lista y frases breves.`;
+const SYS_FUTURO=`Eres asesor de diseño curricular del SENA. Con la matriz DOFA del programa y el resumen de sus competencias, propón recomendaciones para un futuro diseño. Cada recomendación debe citar el elemento DOFA y la competencia que la sustentan. Responde SOLO con JSON válido:
+{"recomendaciones":[{"titulo":"","accion":"","fundamento_dofa":"","fundamento_competencias":"","prioridad":"alta|media|baja"}]}
+Máximo 6 recomendaciones, frases breves.`;
+let PROF=[];
+function resumenCompetencias(p){
+  return (p.competencias||[]).map(c=>({codigo:c.codigo,nombre:c.nombre,horas:c.duracion_horas,raps:(c.resultados_aprendizaje||[]).length,criterios:(c.criterios_evaluacion||[]).length}));
+}
+function instructoresP(p){
+  const L=(p.competencias||[]).map(c=>({codigo:c.codigo,nombre:c.nombre,instructor:c.instructor||null}));
+  if(p.perfil_instructor) L.push({perfil_general:p.perfil_instructor});
+  return L;
+}
+async function analizarProfundo(){
+  PROF=[];
+  for(let i=0;i<RESULTS.length;i++){
+    const p=RESULTS[i], nm=(p.programa||{}).denominacion||p.archivo, an=(ANALYSIS[i]||{}).analisis||{};
+    setAn('Perfil del instructor: '+nm+' …');
+    const perfil=await llamarDS(SYS_PERFIL,'Programa: '+nm+'\nOcupaciones: '+JSON.stringify((p.perfil_egreso||{}).ocupaciones||[])+'\nInstructores por competencia:\n'+JSON.stringify(instructoresP(p)));
+    setAn('Recomendaciones: '+nm+' …');
+    const recs=await llamarDS(SYS_FUTURO,'Programa: '+nm+'\nDOFA:\n'+JSON.stringify(an.dofa||{})+'\nCompetencias:\n'+JSON.stringify(resumenCompetencias(p))+'\nPerfil del instructor (evaluación previa):\n'+JSON.stringify(perfil));
+    PROF.push({programa:nm,perfil,recs});
+  }
+  renderProf();
+}
+function renderProf(){
+  const ul=a=>Array.isArray(a)&&a.length?'<ul>'+a.map(x=>'<li>'+esc(typeof x==='string'?x:JSON.stringify(x))+'</li>').join('')+'</ul>':'<span class="mut">—</span>';
+  const cons=RESULTS.map(p=>{
+    const rows=(p.competencias||[]).map(c=>`<tr><td>${esc(c.codigo||'')}</td><td>${esc(c.nombre||'')}</td><td>${esc(c.duracion_horas??'—')}</td><td>${(c.resultados_aprendizaje||[]).length}</td><td>${ul(c.resultados_aprendizaje)}</td></tr>`).join('');
+    return `<h4>${esc((p.programa||{}).denominacion||p.archivo)}</h4><table><tr><th>Código</th><th>Competencia</th><th>Horas</th><th>RAPs</th><th>Resultados de aprendizaje</th></tr>${rows}</table>`;
+  }).join('');
+  const pf=PROF.map(x=>{ const q=x.perfil||{};
+    return `<div class="card"><h3>Perfil del instructor · ${esc(x.programa)} <span class="tag">pertinente para FPI: ${esc(q.pertinente_FPI||'—')}</span></h3><p>${esc(q.justificacion||'')}</p><div class="grid2"><div><h4>Fortalezas</h4>${ul(q.fortalezas)}</div><div><h4>Brechas</h4>${ul(q.brechas)}</div></div><h4>Recomendaciones al perfil</h4>${ul(q.recomendaciones)}</div>`; }).join('');
+  const rc=PROF.map(x=>{ const list=(x.recs||{}).recomendaciones||[];
+    const rows=list.map(r=>`<tr><td>${esc(r.titulo||'')}</td><td>${esc(r.accion||'')}</td><td>${esc(r.fundamento_dofa||'')}</td><td>${esc(r.fundamento_competencias||'')}</td><td>${esc(r.prioridad||'')}</td></tr>`).join('');
+    return `<h4>${esc(x.programa)}</h4><table><tr><th>Recomendación</th><th>Acción</th><th>Fundamento DOFA</th><th>Fundamento competencias</th><th>Prioridad</th></tr>${rows||'<tr><td colspan="5" class="mut">Sin recomendaciones</td></tr>'}</table>`; }).join('');
+  $('profOut').innerHTML=`<div class="card"><h3>Consolidado de competencias y RAPs</h3>${cons}</div>${pf}<div class="card"><h3>Recomendaciones para un futuro diseño</h3>${rc}</div>`;
+}
+async function analizarTodo(){
+  if(!RESULTS.length){ setAn('Primero extrae la información de los PDF.'); return; }
+  if(!getKey()){ setAn('Escribe la API key en la sección 0.'); return; }
+  $('btnAnalyze').disabled=true; ANALYSIS=[]; ANALYSIS_CMP=null; $('anOut').innerHTML='';
+  try{
+    for(const p of RESULTS){
+      const nm=(p.programa||{}).denominacion||p.archivo;
+      setAn('Analizando '+nm+' …');
+      const a=await llamarDS(SYS_UNO,'Analiza este programa:\n'+JSON.stringify(sinTexto(p)));
+      ANALYSIS.push({programa:nm,codigo:(p.programa||{}).codigo||'',analisis:a});
+      renderAn();
+    }
+    if(RESULTS.length>1){ setAn('Análisis comparativo …'); ANALYSIS_CMP=await llamarDS(SYS_CMP,'Programas a comparar:\n'+JSON.stringify(RESULTS.map(resumenP))); renderAn(); }
+    await analizarProfundo();
+    setAn('Listo.');
+  }catch(e){ setAn(mensajeErr(e)); }
+  finally{ $('btnAnalyze').disabled=false; }
+}
+$('btnAnalyze').onclick=analizarTodo;
+$('btnDlAn').onclick=()=>save('analisis_deepseek.json', JSON.stringify({programas:ANALYSIS, comparativo:ANALYSIS_CMP},null,2));
+$('btnVerDS').onclick=()=>{ $('dsKeyIn').type='text'; };
+$('btnVerCL').onclick=()=>{ $('clKeyIn').type='text'; };
+$('btnOcultarDS').onclick=()=>{ $('dsKeyIn').type='password'; };
+$('btnOcultarCL').onclick=()=>{ $('clKeyIn').type='password'; };
+$('btnGuardarDS').onclick=()=>{ try{ localStorage.setItem(KEY_STORE_DS,getKey('deepseek')); setKeyStatus('Clave guardada en este navegador.','mut'); }catch(e){ setKeyStatus('No se pudo guardar en este navegador; la clave quedará solo mientras la página esté abierta.','warn'); } };
+$('btnProbarDS').onclick=async()=>{ setKeyStatus('Probando…','mut'); try{ const j=await llamarDS('Responde solo con JSON.','Responde {"ok": true}','deepseek'); const ok=j&&j.ok===true; setKeyStatus(ok?'Conexión correcta.':'Respuesta inesperada: '+JSON.stringify(j).slice(0,200), ok?'mut':'warn'); }catch(e){ setKeyStatus(mensajeErr(e),'err'); } };
+try{ const k=localStorage.getItem(KEY_STORE_DS); if(k) $('dsKeyIn').value=k; const c=localStorage.getItem(KEY_STORE_CL); if(c) $('clKeyIn').value=c; }catch(e){}
+$('btnGuardarCL').onclick=()=>{ try{ localStorage.setItem(KEY_STORE_CL,getKey('claude')); setKeyStatus('Clave de Claude guardada en este navegador.','mut'); }catch(e){ setKeyStatus('No se pudo guardar la clave de Claude en este navegador.','warn'); } };
+$('btnProbarCL').onclick=async()=>{ setKeyStatus('Probando…','mut'); try{ const j=await llamarDS('Responde solo con JSON.','Responde {"ok": true}','claude'); const ok=j&&j.ok===true; setKeyStatus(ok?'Conexión correcta con Claude.':'Respuesta inesperada: '+JSON.stringify(j).slice(0,200), ok?'mut':'warn'); }catch(e){ setKeyStatus(mensajeErr(e),'err'); } };
+
+ensurePdf().then(()=>{ $('log').textContent='Listo. Selecciona los PDF y pulsa "Extraer información".\n'; $('btnExtract').disabled=!$('files').files.length; })
+  .catch(e=>{ $('log').textContent='Error: '+e.message; });
+</script>
+</body>
+</html>

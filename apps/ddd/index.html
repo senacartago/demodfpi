@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-950">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edificación de Investigación Pedagógica (DDD)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- html2pdf.js CDN for PDF export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0f7ff',
+              100: '#e0effe',
+              400: '#38bdf8',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              700: '#0369a1',
+              900: '#0c4a6e',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Glassmorphism Refined Styling - Dark Mode */
+    .dark .glass-panel {
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    }
+
+    .dark .glass-card {
+      background: rgba(30, 41, 59, 0.45);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    .dark .glass-input {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      transition: all 0.2s ease-in-out;
+    }
+
+    .dark .glass-input:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+      outline: none;
+    }
+
+    /* Glassmorphism Refined Styling - Light Mode */
+    html:not(.dark) .glass-panel {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(226, 232, 240, 0.8);
+      box-shadow: 0 8px 30px 0 rgba(15, 23, 42, 0.08);
+    }
+
+    html:not(.dark) .glass-card {
+      background: rgba(241, 245, 249, 0.8);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(203, 213, 225, 0.8);
+      box-shadow: 0 4px 15px 0 rgba(15, 23, 42, 0.04);
+    }
+
+    html:not(.dark) .glass-input {
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid rgba(203, 213, 225, 1);
+      color: #0f172a;
+      transition: all 0.2s ease-in-out;
+    }
+
+    html:not(.dark) .glass-input:focus {
+      border-color: #0284c7;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+      outline: none;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    .dark ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.6);
+    }
+    .dark ::-webkit-scrollbar-thumb {
+      background: rgba(51, 65, 85, 0.8);
+      border-radius: 4px;
+    }
+    html:not(.dark) ::-webkit-scrollbar-track {
+      background: rgba(241, 245, 249, 0.8);
+    }
+    html:not(.dark) ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.8);
+      border-radius: 4px;
+    }
+
+    /* Radial Progress Circular Graphic */
+    .radial-progress-svg {
+      transform: rotate(-90deg);
+    }
+    .dark .radial-progress-bg {
+      stroke: rgba(255, 255, 255, 0.1);
+    }
+    html:not(.dark) .radial-progress-bg {
+      stroke: rgba(15, 23, 42, 0.1);
+    }
+    .radial-progress-val {
+      stroke: #38bdf8;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.8s ease, stroke 0.5s ease;
+    }
+
+    /* Print / PDF Styling Helpers */
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; color: black !important; }
+      .glass-panel, .glass-card { 
+        background: white !important; 
+        color: black !important; 
+        border: none !important;
+        box-shadow: none !important;
+      }
+    }
+
+    .pdf-render-container {
+      background: #ffffff !important;
+      color: #1e293b !important;
+      font-family: 'Inter', sans-serif;
+      padding: 30px;
+    }
+    .pdf-render-container h1, .pdf-render-container h2, .pdf-render-container h3 {
+      color: #0f172a !important;
+    }
+  </style>
+</head>
+<body class="h-full text-slate-800 dark:text-slate-100 font-sans bg-gradient-to-br from-slate-100 via-sky-50 to-slate-200 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950 min-h-screen flex flex-col transition-colors duration-300">
+
+  <!-- Header Header / Building Crest -->
+  <header class="glass-panel sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 px-4 lg:px-8 py-3 flex items-center justify-between transition-colors duration-300">
+    <div class="flex items-center space-x-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
+        <i class="fa-solid font-bold fa-building-columns text-xl text-white"></i>
+      </div>
+      <div>
+        <h1 class="text-lg font-bold bg-clip-text text-transparent bg-gradient-to-r from-sky-600 via-indigo-600 to-purple-600 dark:from-sky-400 dark:via-indigo-300 dark:to-purple-300">
+          Edificación de Investigación Pedagógica
+        </h1>
+        <p class="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1">
+          <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse"></span>
+          Arquitectura DDD - Ficha de Proyecto Asistida por IA
+        </p>
+      </div>
+    </div>
+
+    <!-- Quick Global Actions & Dark/Light Mode Toggle -->
+    <div class="flex items-center gap-2">
+      <!-- Day / Night Toggle Button -->
+      <button onclick="toggleTheme()" id="theme-toggle-btn" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition flex items-center gap-2 shadow-sm" title="Alternar modo día / noche">
+        <i id="theme-toggle-icon" class="fa-solid fa-moon text-indigo-500 dark:text-amber-300 text-sm"></i>
+        <span id="theme-toggle-text" class="hidden md:inline">Modo Noche</span>
+      </button>
+
+      <button onclick="saveAllLocalStorage()" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 transition flex items-center gap-2">
+        <i class="fa-solid fa-floppy-disk text-sky-600 dark:text-sky-400"></i>
+        <span class="hidden sm:inline">Guardar Todo</span>
+      </button>
+      <button onclick="downloadFullProjectPDF()" id="btn-full-pdf" disabled class="px-3 py-1.5 rounded-lg bg-sky-600/50 cursor-not-allowed border border-sky-500/30 text-xs font-medium text-white transition flex items-center gap-2 shadow-lg shadow-sky-900/30">
+        <i class="fa-solid fa-file-pdf"></i>
+        <span class="hidden sm:inline">Exportar Ficha Completa</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace Layout -->
+  <div class="flex-1 flex flex-col lg:flex-row overflow-hidden max-w-[1800px] w-full mx-auto p-4 lg:p-6 gap-6">
+
+    <!-- NAVIGATION SIDEBAR: FLOORS / CARDS (DDD DOMAINS) -->
+    <aside class="lg:w-80 flex-shrink-0 flex flex-col gap-3">
+      <div class="glass-panel rounded-2xl p-4 flex flex-col gap-3">
+        <div class="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
+          <span class="text-xs font-semibold tracking-wider text-slate-500 dark:text-slate-400 uppercase flex items-center gap-2">
+            <i class="fa-solid fa-layer-group text-sky-600 dark:text-sky-400"></i>
+            Pisos del Edificio (DDD)
+          </span>
+          <span id="global-lock-status" class="text-xs px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-300 border border-amber-500/30">
+            <i class="fa-solid fa-lock text-[10px] mr-1"></i>Bloqueado (>80%)
+          </span>
+        </div>
+
+        <!-- Floor Cards Toggle Buttons Nav -->
+        <nav class="flex flex-col gap-2 overflow-y-auto max-h-[calc(100vh-220px)] pr-1" id="floor-nav-list">
+          
+          <!-- Piso 1 Button -->
+          <button onclick="switchFloor(1)" id="nav-floor-1" class="floor-nav-btn w-full text-left p-3 rounded-xl transition-all duration-200 flex items-center justify-between glass-card border-sky-500/50 bg-sky-500/10 text-slate-900 dark:text-white">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg bg-sky-500/20 border border-sky-400/30 text-sky-600 dark:text-sky-400 flex items-center justify-center font-bold text-sm">P1</div>
+              <div>
+                <div class="text-xs font-bold">Piso 1: Diagnóstico</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400">Validación y Pregunta</div>
+              </div>
+            </div>
+            <i class="fa-solid fa-circle-check text-sky-600 dark:text-sky-400 text-sm"></i>
+          </button>
+
+          <!-- Piso 2 Button -->
+          <button onclick="switchFloor(2)" id="nav-floor-2" disabled class="floor-nav-btn opacity-50 cursor-not-allowed w-full text-left p-3 rounded-xl transition-all duration-200 flex items-center justify-between glass-card border-slate-300 dark:border-slate-800 text-slate-400 dark:text-slate-400">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg bg-slate-200 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-500 dark:text-slate-400 flex items-center justify-center font-bold text-sm">P2</div>
+              <div>
+                <div class="text-xs font-bold">Piso 2: Estructura General</div>
+                <div class="text-[11px] text-slate-400 dark:text-slate-500">Título, Resumen, Justificación</div>
+              </div>
+            </div>
+            <i id="lock-icon-2" class="fa-solid fa-lock text-slate-400 dark:text-slate-500 text-xs"></i>
+          </button>
+
+          <!-- Piso 3 Button -->
+          <button onclick="switchFloor(3)" id="nav-floor-3" disabled class="floor-nav-btn opacity-50 cursor-not-allowed w-full text-left p-3 rounded-xl transition-all duration-200 flex items-center justify-between glass-card border-slate-300 dark:border-slate-800 text-slate-400 dark:text-slate-400">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg bg-slate-200 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-500 dark:text-slate-400 flex items-center justify-center font-bold text-sm">P3</div>
+              <div>
+                <div class="text-xs font-bold">Piso 3: Referente Conceptual</div>
+                <div class="text-[11px] text-slate-400 dark:text-slate-500">Marco & Plano Gnoseológico</div>
+              </div>
+            </div>
+            <i id="lock-icon-3" class="fa-solid fa-lock text-slate-400 dark:text-slate-500 text-xs"></i>
+          </button>
+
+          <!-- Piso 4 Button -->
+          <button onclick="switchFloor(4)" id="nav-floor-4" disabled class="floor-nav-btn opacity-50 cursor-not-allowed w-full text-left p-3 rounded-xl transition-all duration-200 flex items-center justify-between glass-card border-slate-300 dark:border-slate-800 text-slate-400 dark:text-slate-400">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg bg-slate-200 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-500 dark:text-slate-400 flex items-center justify-center font-bold text-sm">P4</div>
+              <div>
+                <div class="text-xs font-bold">Piso 4: Objetivos</div>
+                <div class="text-[11px] text-slate-400 dark:text-slate-500">General y Específicos</div>
+              </div>
+            </div>
+            <i id="lock-icon-4" class="fa-solid fa-lock text-slate-400 dark:text-slate-500 text-xs"></i>
+          </button>
+
+          <!-- Piso 5 Button -->
+          <button onclick="switchFloor(5)" id="nav-floor-5" disabled class="floor-nav-btn opacity-50 cursor-not-allowed w-full text-left p-3 rounded-xl transition-all duration-200 flex items-center justify-between glass-card border-slate-300 dark:border-slate-800 text-slate-400 dark:text-slate-400">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg bg-slate-200 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-500 dark:text-slate-400 flex items-center justify-center font-bold text-sm">P5</div>
+              <div>
+                <div class="text-xs font-bold">Piso 5: Metodología</div>
+                <div class="text-[11px] text-slate-400 dark:text-slate-500">Enfoque, Técnicas y Datos</div>
+              </div>
+            </div>
+            <i id="lock-icon-5" class="fa-solid fa-lock text-slate-400 dark:text-slate-500 text-xs"></i>
+          </button>
+
+          <!-- Piso 6 Button -->
+          <button onclick="switchFloor(6)" id="nav-floor-6" disabled class="floor-nav-btn opacity-50 cursor-not-allowed w-full text-left p-3 rounded-xl transition-all duration-200 flex items-center justify-between glass-card border-slate-300 dark:border-slate-800 text-slate-400 dark:text-slate-400">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg bg-slate-200 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-500 dark:text-slate-400 flex items-center justify-center font-bold text-sm">P6</div>
+              <div>
+                <div class="text-xs font-bold">Piso 6: Cronograma & Bibliografía</div>
+                <div class="text-[11px] text-slate-400 dark:text-slate-500">Plan temporal y Referencias</div>
+              </div>
+            </div>
+            <i id="lock-icon-6" class="fa-solid fa-lock text-slate-400 dark:text-slate-500 text-xs"></i>
+          </button>
+
+        </nav>
+      </div>
+
+      <!-- Human Adjustments Progress Counter Widget -->
+      <div class="glass-panel rounded-2xl p-4 flex items-center justify-between">
+        <div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">Revisión Humana Total</div>
+          <div id="human-review-count" class="text-lg font-bold text-sky-600 dark:text-sky-400">0 / 11 Campos</div>
+        </div>
+        <div class="w-10 h-10 rounded-full bg-slate-200 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300">
+          <i class="fa-solid fa-user-check"></i>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CONTENT DISPLAY AREA: PISOS & ROOMS -->
+    <main class="flex-1 overflow-y-auto pr-1">
+
+      <!-- ================= PISO 1 ================= -->
+      <section id="floor-view-1" class="floor-view flex flex-col gap-6">
+        
+        <!-- Floor Header Card -->
+        <div class="glass-panel rounded-2xl p-6 relative overflow-hidden border-l-4 border-l-sky-500">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-bold text-sky-600 dark:text-sky-400 uppercase tracking-widest">Habitación de Control Pedagógico</span>
+              <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">Piso 1: Diagnóstico y Validación Inicial</h2>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-1 max-w-2xl">
+                Inicie ingresando su API Key de OpenAI (opcional: si no la provee, el sistema simulará el análisis evaluativo) y formule su pregunta de investigación pedagógica para validar su congruencia científica.
+              </p>
+            </div>
+            
+            <!-- API Key Input Block -->
+            <div class="glass-card p-3 rounded-xl border border-slate-300/80 dark:border-slate-700/80 w-full md:w-72">
+              <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1 flex items-center justify-between">
+                <span><i class="fa-solid fa-key text-amber-500 dark:text-amber-400 mr-1"></i> OpenAI API Key</span>
+                <span class="text-[10px] text-slate-500 dark:text-slate-400 font-normal">Opcional</span>
+              </label>
+              <div class="relative">
+                <input type="password" id="openai-api-key" placeholder="sk-proj-..." class="glass-input w-full text-xs rounded-lg px-3 py-2 pr-8">
+                <button onclick="toggleApiKeyVisibility()" type="button" class="absolute right-2 top-2.5 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs">
+                  <i id="api-key-eye" class="fa-solid fa-eye"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question Form & AI Indicator Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          
+          <!-- Left Column: Input Form -->
+          <div class="lg:col-span-2 glass-panel rounded-2xl p-6 flex flex-col gap-4">
+            <div>
+              <label class="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-2 flex items-center gap-2">
+                <i class="fa-solid fa-graduation-cap text-sky-600 dark:text-sky-400"></i>
+                Pregunta de Investigación Pedagógica
+              </label>
+              <textarea id="input-pregunta" rows="4" placeholder="Ej: ¿De qué manera la implementación de gamificación basada en micro-retos mejora la competencia de pensamiento crítico en los estudiantes de secundaria durante el aprendizaje de ciencias naturales?" class="glass-input w-full rounded-xl p-3 text-sm resize-y"></textarea>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center gap-3">
+              <button onclick="revisarPregunta()" id="btn-revisar" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-semibold text-sm shadow-lg shadow-sky-500/25 transition flex items-center gap-2">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <span>Revisar pregunta</span>
+              </button>
+              <button onclick="confirmResetModal()" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-rose-100 dark:bg-slate-800 dark:hover:bg-rose-950/40 hover:text-rose-600 dark:hover:text-rose-300 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-medium text-sm transition flex items-center gap-2">
+                <i class="fa-solid fa-rotate-left"></i>
+                <span>Limpiar</span>
+              </button>
+            </div>
+
+            <!-- AI Detailed Feedback Box -->
+            <div class="mt-2">
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2 flex items-center gap-2">
+                <i class="fa-solid fa-microchip text-purple-600 dark:text-purple-400"></i>
+                Evaluación & Diagnóstico Pedagógico (OpenAI)
+              </label>
+              <textarea id="output-respuesta-ai" readonly rows="5" placeholder="El diagnóstico pedagógico y los hallazgos de pertinencia aparecerán aquí tras evaluar la pregunta..." class="glass-input w-full rounded-xl p-3 text-xs bg-slate-100/80 dark:bg-slate-900/80 text-slate-800 dark:text-slate-300 border-slate-300 dark:border-slate-800 resize-none font-mono"></textarea>
+            </div>
+          </div>
+
+          <!-- Right Column: Congruence Radial Indicator -->
+          <div class="glass-panel rounded-2xl p-6 flex flex-col items-center justify-center text-center relative overflow-hidden">
+            <h3 class="text-sm font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-4">Indicador % de Congruencia</h3>
+            
+            <!-- Circular Progress SVG -->
+            <div class="relative w-44 h-44 flex items-center justify-center">
+              <svg class="w-full h-full radial-progress-svg" viewBox="0 0 100 100">
+                <circle class="radial-progress-bg" cx="50" cy="50" r="40" stroke-width="8" fill="none"></circle>
+                <circle id="radial-progress-bar" class="radial-progress-val" cx="50" cy="50" r="40" stroke-width="8" fill="none" stroke-dasharray="251.2" stroke-dashoffset="251.2"></circle>
+              </svg>
+              <div class="absolute flex flex-col items-center justify-center">
+                <span id="congruence-val-text" class="text-3xl font-extrabold text-slate-900 dark:text-white">0%</span>
+                <span id="congruence-status-text" class="text-[10px] text-slate-500 dark:text-slate-400 font-medium mt-0.5">Sin Evaluar</span>
+              </div>
+            </div>
+
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-4 px-2">
+              Se requiere un valor mínimo superior al <strong class="text-sky-600 dark:text-sky-400">80%</strong> para habilitar la síntesis del problema y desbloquear los pisos 2 a 6.
+            </p>
+          </div>
+
+        </div>
+
+        <!-- Synthesis & Unlock Card (Appears/activates when > 80%) -->
+        <div id="synthesis-card" class="glass-panel rounded-2xl p-6 transition-all duration-300 opacity-50 pointer-events-none border border-slate-300 dark:border-slate-800">
+          <div class="flex items-center gap-2 mb-3">
+            <span class="w-3 h-3 rounded-full bg-emerald-500 dark:bg-emerald-400"></span>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Síntesis del Problema a Investigar</h3>
+            <span class="text-xs text-slate-500 dark:text-slate-400 ml-auto">(Requiere Congruencia &gt; 80%)</span>
+          </div>
+          <textarea id="input-sintesis-problema" rows="3" placeholder="Sintetice brevemente la problemática central emergente que justificará el proyecto completo..." class="glass-input w-full rounded-xl p-3 text-sm mb-4"></textarea>
+          
+          <div class="flex justify-end">
+            <button onclick="generarFichaProyectada()" id="btn-generar-ficha" disabled class="px-6 py-3 rounded-xl bg-slate-300 dark:bg-slate-800 text-slate-500 font-bold text-sm cursor-not-allowed transition flex items-center gap-2">
+              <i class="fa-solid fa-building-circle-check"></i>
+              <span>Generar Ficha de Investigación (Desbloquear Pisos 2-6)</span>
+            </button>
+          </div>
+        </div>
+
+      </section>
+
+
+      <!-- ================= PISO 2 ================= -->
+      <section id="floor-view-2" class="floor-view hidden flex flex-col gap-6">
+        
+        <!-- Floor Header Bar -->
+        <div class="glass-panel rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-l-4 border-l-indigo-500">
+          <div>
+            <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-widest">Sección 1, 2 y 3 de la Guía</span>
+            <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Piso 2: Estructura General y Justificación</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="saveFloorLocalStorage(2)" class="px-3 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-medium text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 flex items-center gap-1.5">
+              <i class="fa-solid fa-floppy-disk text-sky-600 dark:text-sky-400"></i> Guardar Piso 2
+            </button>
+            <button onclick="downloadFloorPDF(2)" class="px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-medium text-white flex items-center gap-1.5 shadow-md">
+              <i class="fa-solid fa-file-pdf"></i> Descargar PDF Piso 2
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-6">
+
+          <!-- Room 1: Titulo -->
+          <div class="glass-panel rounded-2xl p-5 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <label class="text-sm font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
+                <i class="fa-solid fa-heading text-indigo-600 dark:text-indigo-400"></i> 1. TÍTULO DEL PROYECTO
+              </label>
+              <button onclick="toggleHumanReview('badge-titulo', 'btn-adj-titulo')" id="btn-adj-titulo" class="px-3 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                <i class="fa-solid fa-user-pen"></i> Ajuste Humano
+              </button>
+            </div>
+            <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+              <span>Formule un título claro y representativo.</span>
+              <span id="badge-titulo" class="px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">Pendiente de revisión</span>
+            </div>
+            <input type="text" id="p2-titulo" class="glass-input w-full rounded-xl p-3 text-sm font-medium">
+          </div>
+
+          <!-- Room 2: Resumen -->
+          <div class="glass-panel rounded-2xl p-5 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <label class="text-sm font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
+                <i class="fa-solid fa-align-left text-indigo-600 dark:text-indigo-400"></i> 2. RESUMEN DEL PROYECTO (Máx. 500 palabras)
+              </label>
+              <button onclick="toggleHumanReview('badge-resumen', 'btn-adj-resumen')" id="btn-adj-resumen" class="px-3 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                <i class="fa-solid fa-user-pen"></i> Ajuste Humano
+              </button>
+            </div>
+            <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+              <span>Síntesis del problema, marco, objetivos, metodología y resultados esperados.</span>
+              <span id="badge-resumen" class="px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">Pendiente de revisión</span>
+            </div>
+            <textarea id="p2-resumen" rows="4" class="glass-input w-full rounded-xl p-3 text-sm"></textarea>
+          </div>
+
+          <!-- Room 3.1: Planteamiento -->
+          <div class="glass-panel rounded-2xl p-5 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <label class="text-sm font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
+                <i class="fa-solid fa-circle-nodes text-indigo-600 dark:text-indigo-400"></i> 3.1 Planteamiento del Problema de Investigación
+              </label>
+              <button onclick="toggleHumanReview('badge-planteamiento', 'btn-adj-planteamiento')" id="btn-adj-planteamiento" class="px-3 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                <i class="fa-solid fa-user-pen"></i> Ajuste Humano
+              </button>
+            </div>
+            <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+              <span>Contexto general, estado actual, brechas existentes, por qué y cómo contribuirá.</span>
+              <span id="badge-planteamiento" class="px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">Pendiente de revisión</span>
+            </div>
+            <textarea id="p2-planteamiento" rows="5" class="glass-input w-full rounded-xl p-3 text-sm"></textarea>
+          </div>
+
+          <!-- Room 3.2: Formulación -->
+          <div class="glass-panel rounded-2xl p-5 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <label class="text-sm font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
+                <i class="fa-solid fa-question text-indigo-600 dark:text-indigo-400"></i> 3.2 Formulación del Problema
+              </label>
+              <button onclick="toggleHumanReview('badge-formulacion', 'btn-adj-formulacion')" id="btn-adj-formulacion" class="px-3 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                <i class="fa-solid fa-user-pen"></i> Ajuste Humano
+              </button>
+            </div>
+            <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+              <span>Explicitar la pregunta de investigación principal.</span>
+              <span id="badge-formulacion" class="px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">Pendiente de revisión</span>
+            </div>
+            <input type="text" id="p2-formulacion" class="glass-input w-full rounded-xl p-3 text-sm font-medium">
+          </div>
+
+          <!-- Room 3.3: Justificación -->
+          <div class="glass-panel rounded-2xl p-5 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <label class="text-sm font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
+                <i class="fa-solid fa-scale-balanced text-indigo-600 dark:text-indigo-400"></i> 3.3 Justificación
+              </label>
+              <button onclick="toggleHumanReview('badge-justificacion', 'btn-adj-justificacion')" id="btn-adj-justificacion" class="px-3 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                <i class="fa-solid fa-user-pen"></i> Ajuste Humano
+              </button>
+            </div>
+            <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+              <span>Necesidades, pertinencia nacional/internacional y aporte a nuevo conocimiento.</span>
+              <span id="badge-justificacion" class="px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">Pendiente de revisión</span>
+            </div>
+            <textarea id="p2-justificacion" rows="4" class="glass-input w-full rounded-xl p-3 text-sm"></textarea>
+          </div>
+
+          <!-- Room 3.4: Antecedentes -->
+          <div class="glass-panel rounded-2xl p-5 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <label class="text-sm font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
+                <i class="fa-solid fa-clock-rotate-left text-indigo-600 dark:text-indigo-400"></i> 3.4 Antecedentes
+              </label>
+              <button onclick="toggleHumanReview('badge-antecedentes', 'btn-adj-antecedentes')" id="btn-adj-antecedentes" class="px-3 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                <i class="fa-solid fa-user-pen"></i> Ajuste Humano
+              </button>
+            </div>
+            <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+              <span>Investigaciones previas en el ámbito internacional, latinoamericano y nacional.</span>
+              <span id="badge-antecedentes" class="px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">Pendiente de revisión</span>
+            </div>
+            <textarea id="p2-antecedentes" rows="4" class="glass-input w-full rounded-xl p-3 text-sm"></textarea>
+          </div>
+
+        </div>
+      </section>
+
+
+      <!-- ================= PISO 3 ================= -->
+      <section id="floor-view-3" class="floor-view hidden flex flex-col gap-6">
+        <div class="glass-panel rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-l-4 border-l-purple-500">
+          <div>
+            <span class="text-xs font-bold text-purple-600 dark:text-purple-400 uppercase tracking-widest">Sección 4 de la Guía</span>
+            <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Piso 3: Referente Conceptual</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="saveFloorLocalStorage(3)" class="px-3 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-medium text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 flex items-center gap-1.5">
+              <i class="fa-solid fa-floppy-disk text-sky-600 dark:text-sky-400"></i> Guardar Piso 3
+            </button>
+            <button onclick="downloadFloorPDF(3)" class="px-3 py-2 rounded-lg bg-purple-600 hover:bg-purple-500 text-xs font-medium text-white flex items-center gap-1.5 shadow-md">
+              <i class="fa-solid fa-file-pdf"></i> Descargar PDF Piso 3
+            </button>
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-2xl p-6 flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <label class="text-sm font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
+              <i class="fa-solid fa-sitemap text-purple-600 dark:text-purple-400"></i> 4. Referente Conceptual y Plano Gnoseológico
+            </label>
+            <button onclick="toggleHumanReview('badge-p3-ref', 'btn-adj-p3-ref')" id="btn-adj-p3-ref" class="px-3 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+              <i class="fa-solid fa-user-pen"></i> Ajuste Humano
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+            <span>Mapa conceptual, diagrama de categorías de estudio e interrelaciones teóricas de la investigación.</span>
+            <span id="badge-p3-ref" class="px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">Pendiente de revisión</span>
+          </div>
+
+          <textarea id="p3-referente" rows="12" class="glass-input w-full rounded-xl p-4 text-sm leading-relaxed"></textarea>
+        </div>
+      </section>
+
+      <!-- ================= PISO 4 ================= -->
+      <section id="floor-view-4" class="floor-view hidden flex flex-col gap-6">
+        <div class="glass-panel rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-l-4 border-l-emerald-500">
+          <div>
+            <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-widest">Sección 5 de la Guía</span>
+            <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Piso 4: Objetivos del Proyecto</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="saveFloorLocalStorage(4)" class="px-3 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-medium text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 flex items-center gap-1.5">
+              <i class="fa-solid fa-floppy-disk text-sky-600 dark:text-sky-400"></i> Guardar Piso 4
+            </button>
+            <button onclick="downloadFloorPDF(4)" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-medium text-white flex items-center gap-1.5 shadow-md">
+              <i class="fa-solid fa-file-pdf"></i> Descargar PDF Piso 4
+            </button>
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-2xl p-6 flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <label class="text-sm font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
+              <i class="fa-solid fa-bullseye text-emerald-600 dark:text-emerald-400"></i> 5. Objetivos (General y Específicos) - Máx. 500 palabras
+            </label>
+            <button onclick="toggleHumanReview('badge-p4-obj', 'btn-adj-p4-obj')" id="btn-adj-p4-obj" class="px-3 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+              <i class="fa-solid fa-user-pen"></i> Ajuste Humano
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+            <span>Formulación de 1 Objetivo General coherente y Objetivos Específicos alcanzables.</span>
+            <span id="badge-p4-obj" class="px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">Pendiente de revisión</span>
+          </div>
+
+          <textarea id="p4-objetivos" rows="10" class="glass-input w-full rounded-xl p-4 text-sm leading-relaxed"></textarea>
+        </div>
+      </section>
+
+      <!-- ================= PISO 5 ================= -->
+      <section id="floor-view-5" class="floor-view hidden flex flex-col gap-6">
+        <div class="glass-panel rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-l-4 border-l-amber-500">
+          <div>
+            <span class="text-xs font-bold text-amber-600 dark:text-amber-400 uppercase tracking-widest">Sección 6 de la Guía</span>
+            <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Piso 5: Metodología Propuesta</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="saveFloorLocalStorage(5)" class="px-3 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-medium text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 flex items-center gap-1.5">
+              <i class="fa-solid fa-floppy-disk text-sky-600 dark:text-sky-400"></i> Guardar Piso 5
+            </button>
+            <button onclick="downloadFloorPDF(5)" class="px-3 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-xs font-medium text-white flex items-center gap-1.5 shadow-md">
+              <i class="fa-solid fa-file-pdf"></i> Descargar PDF Piso 5
+            </button>
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-2xl p-6 flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <label class="text-sm font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
+              <i class="fa-solid fa-flask text-amber-600 dark:text-amber-400"></i> 6. Metodología Propuesta (Máx. 3000 palabras)
+            </label>
+            <button onclick="toggleHumanReview('badge-p5-met', 'btn-adj-p5-met')" id="btn-adj-p5-met" class="px-3 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+              <i class="fa-solid fa-user-pen"></i> Ajuste Humano
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+            <span>Enfoque metodológico, procedimientos, recolección, sistematización y análisis de datos.</span>
+            <span id="badge-p5-met" class="px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">Pendiente de revisión</span>
+          </div>
+
+          <textarea id="p5-metodologia" rows="12" class="glass-input w-full rounded-xl p-4 text-sm leading-relaxed"></textarea>
+        </div>
+      </section>
+
+      <!-- ================= PISO 6 ================= -->
+      <section id="floor-view-6" class="floor-view hidden flex flex-col gap-6">
+        <div class="glass-panel rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-l-4 border-l-teal-500">
+          <div>
+            <span class="text-xs font-bold text-teal-600 dark:text-teal-400 uppercase tracking-widest">Secciones 7 y 8 de la Guía</span>
+            <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Piso 6: Cronograma & Bibliografía</h2>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button onclick="saveFloorLocalStorage(6)" class="px-3 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-medium text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 flex items-center gap-1.5">
+              <i class="fa-solid fa-floppy-disk text-sky-600 dark:text-sky-400"></i> Guardar Piso 6
+            </button>
+            <button onclick="downloadFloorPDF(6)" class="px-3 py-2 rounded-lg bg-teal-600 hover:bg-teal-500 text-xs font-medium text-white flex items-center gap-1.5 shadow-md">
+              <i class="fa-solid fa-file-pdf"></i> Descargar PDF Piso 6
+            </button>
+            <button onclick="downloadFullProjectPDF()" class="px-3 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-medium text-white flex items-center gap-1.5 shadow-md">
+              <i class="fa-solid fa-print"></i> Descargar Toda la Ficha PDF
+            </button>
+          </div>
+        </div>
+
+        <!-- Room 7: Cronograma -->
+        <div class="glass-panel rounded-2xl p-6 flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <label class="text-sm font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
+              <i class="fa-solid fa-calendar-days text-teal-600 dark:text-teal-400"></i> 7. Cronograma de Actividades
+            </label>
+            <button onclick="toggleHumanReview('badge-p6-crono', 'btn-adj-p6-crono')" id="btn-adj-p6-crono" class="px-3 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+              <i class="fa-solid fa-user-pen"></i> Ajuste Humano
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+            <span>Relación de fases y actividades proyectadas en el horizonte de meses.</span>
+            <span id="badge-p6-crono" class="px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">Pendiente de revisión</span>
+          </div>
+
+          <textarea id="p6-cronograma" rows="6" class="glass-input w-full rounded-xl p-3 text-sm"></textarea>
+        </div>
+
+        <!-- Room 8: Interactive Bibliography Manager -->
+        <div class="glass-panel rounded-2xl p-6 flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <label class="text-sm font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
+              <i class="fa-solid fa-book text-teal-600 dark:text-teal-400"></i> 8. Bibliografía y Referencias APA
+            </label>
+            <button onclick="toggleHumanReview('badge-p6-biblio', 'btn-adj-p6-biblio')" id="btn-adj-p6-biblio" class="px-3 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+              <i class="fa-solid fa-user-pen"></i> Ajuste Humano
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+            <span>Gestor interactivo de fuentes referenciadas únicamente en la propuesta.</span>
+            <span id="badge-p6-biblio" class="px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">Pendiente de revisión</span>
+          </div>
+
+          <!-- Bibliography Add Control Bar -->
+          <div class="glass-card p-3 rounded-xl flex flex-col md:flex-row items-center gap-2">
+            <input type="text" id="new-biblio-author" placeholder="Autor(es) / Año (ej: Freire, P. 1970)" class="glass-input rounded-lg px-3 py-2 text-xs w-full md:w-1/3">
+            <input type="text" id="new-biblio-title" placeholder="Título de la publicación o artículo..." class="glass-input rounded-lg px-3 py-2 text-xs w-full md:w-1/2">
+            <button onclick="addBibliographyItem()" class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold w-full md:w-auto flex items-center justify-center gap-1.5 flex-shrink-0">
+              <i class="fa-solid fa-plus"></i> Agregar
+            </button>
+          </div>
+
+          <!-- Bibliography List Container -->
+          <div id="biblio-list" class="flex flex-col gap-2 mt-2">
+            <!-- Dynamic items populated by JS -->
+          </div>
+
+        </div>
+
+      </section>
+
+    </main>
+  </div>
+
+  <!-- CONFIRMATION MODAL (For resetting/cleaning Piso 1) -->
+  <div id="reset-confirm-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+    <div class="glass-panel max-w-md w-full rounded-2xl p-6 border border-rose-500/30 flex flex-col gap-4 shadow-2xl">
+      <div class="flex items-center gap-3 text-rose-600 dark:text-rose-400">
+        <div class="w-10 h-10 rounded-xl bg-rose-500/20 border border-rose-500/30 flex items-center justify-center text-lg">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <div>
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white">¿Está seguro de reiniciar?</h3>
+          <p class="text-xs text-rose-500 dark:text-rose-300">Esta acción no se puede deshacer.</p>
+        </div>
+      </div>
+      
+      <p class="text-sm text-slate-600 dark:text-slate-300">
+        Al limpiar la pregunta de investigación se borrará **toda la información de la ficha** acumulada en los 6 pisos del proyecto.
+      </p>
+
+      <div class="flex items-center justify-end gap-3 mt-2">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-300">
+          Cancelar
+        </button>
+        <button onclick="executeFullReset()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-semibold text-white shadow-lg shadow-rose-900/40">
+          Sí, borrar toda la ficha
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HIDDEN CONTAINER FOR PDF RENDERING -->
+  <div id="pdf-export-hidden" class="hidden"></div>
+
+  <!-- INTEGRATED VANILLA JAVASCRIPT LOGIC -->
+  <script>
+    // GLOBAL STATE DOMAIN MODEL
+    const projectDomainState = {
+      theme: 'dark', // 'dark' | 'light'
+      isUnlocked: false,
+      congruencePercentage: 0,
+      apiKey: '',
+      question: '',
+      aiFeedback: '',
+      synthesis: '',
+      floor2: {
+        titulo: '',
+        resumen: '',
+        planteamiento: '',
+        formulacion: '',
+        justificacion: '',
+        antecedentes: ''
+      },
+      floor3: {
+        referente: ''
+      },
+      floor4: {
+        objetivos: ''
+      },
+      floor5: {
+        metodologia: ''
+      },
+      floor6: {
+        cronograma: '',
+        bibliografia: [
+          { id: 1, author: 'Freire, P. (1970)', title: 'Pedagogía del oprimido. Siglo XXI Editores.' },
+          { id: 2, author: 'Vygotsky, L. S. (1978)', title: 'Mind in society: The development of higher psychological processes. Harvard University Press.' }
+        ]
+      },
+      humanAdjustments: {}
+    };
+
+    // ON DOM LOAD INITIALIZATION
+    window.addEventListener('DOMContentLoaded', () => {
+      // Clave compartida desde la portada (sena_openai_key); si no existe, el campo queda vacío.
+      try {
+        const sharedOpenAI = localStorage.getItem('sena_openai_key');
+        if (sharedOpenAI) document.getElementById('openai-api-key').value = sharedOpenAI;
+      } catch (e) { /* sin localStorage: el usuario escribe la clave aquí */ }
+      initTheme();
+      loadLocalStorageData();
+      renderBibliography();
+      updateHumanReviewCounter();
+      setupInputListeners();
+    });
+
+    // THEME MANAGEMENT SYSTEM (DAY / NIGHT TOGGLE)
+    function initTheme() {
+      const savedTheme = localStorage.getItem('pedagogical_research_theme') || 'dark';
+      applyTheme(savedTheme);
+    }
+
+    function toggleTheme() {
+      const currentTheme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+      const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      applyTheme(newTheme);
+      localStorage.setItem('pedagogical_research_theme', newTheme);
+      projectDomainState.theme = newTheme;
+    }
+
+    function applyTheme(theme) {
+      const icon = document.getElementById('theme-toggle-icon');
+      const text = document.getElementById('theme-toggle-text');
+
+      if (theme === 'dark') {
+        document.documentElement.classList.add('dark');
+        if (icon) icon.className = 'fa-solid fa-sun text-amber-300 text-sm';
+        if (text) text.innerText = 'Modo Día';
+      } else {
+        document.documentElement.classList.remove('dark');
+        if (icon) icon.className = 'fa-solid fa-moon text-indigo-600 text-sm';
+        if (text) text.innerText = 'Modo Noche';
+      }
+    }
+
+    // NAVIGATION SYSTEM BETWEEN FLOORS
+    function switchFloor(floorNum) {
+      if (floorNum > 1 && !projectDomainState.isUnlocked) {
+        alert('Acceso Restringido: El piso está bloqueado hasta alcanzar una congruencia pedagógica superior al 80% en el Piso 1.');
+        return;
+      }
+
+      // Hide all floor views
+      document.querySelectorAll('.floor-view').forEach(view => view.classList.add('hidden'));
+      // Show selected floor view
+      document.getElementById(`floor-view-${floorNum}`).classList.remove('hidden');
+
+      // Update active toggle button style
+      document.querySelectorAll('.floor-nav-btn').forEach(btn => {
+        btn.classList.remove('border-sky-500/50', 'bg-sky-500/10', 'text-slate-900', 'dark:text-white');
+      });
+
+      const activeBtn = document.getElementById(`nav-floor-${floorNum}`);
+      if (activeBtn) {
+        activeBtn.classList.add('border-sky-500/50', 'bg-sky-500/10', 'text-slate-900', 'dark:text-white');
+      }
+    }
+
+    // TOGGLE OPENAI API KEY VISIBILITY
+    function toggleApiKeyVisibility() {
+      const keyInput = document.getElementById('openai-api-key');
+      const eyeIcon = document.getElementById('api-key-eye');
+      if (keyInput.type === 'password') {
+        keyInput.type = 'text';
+        eyeIcon.classList.replace('fa-eye', 'fa-eye-slash');
+      } else {
+        keyInput.type = 'password';
+        eyeIcon.classList.replace('fa-eye-slash', 'fa-eye');
+      }
+    }
+
+    const PROXY = 'https://black-fog-d425.hfhoyos.workers.dev';
+
+    // REVISAR PREGUNTA (OPENAI OR MOCK FALLBACK)
+    async function revisarPregunta() {
+      const questionText = document.getElementById('input-pregunta').value.trim();
+      const apiKey = document.getElementById('openai-api-key').value.trim();
+      const btn = document.getElementById('btn-revisar');
+      const feedbackBox = document.getElementById('output-respuesta-ai');
+
+      if (!questionText) {
+        alert('Por favor redacte una pregunta de investigación pedagógica antes de revisar.');
+        return;
+      }
+
+      // UI Loading state
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> Analizando...`;
+      feedbackBox.value = "Conectando con el motor de evaluación pedagógica y analizando variables...";
+
+      try {
+        let score = 0;
+        let feedback = "";
+
+        if (true) {
+          // OpenAI a través del Worker (la clave vive en el servidor)
+          const response = await fetch(PROXY + '/openai/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              model: "gpt-4o-mini",
+              messages: [
+                {
+                  role: "system",
+                  content: "Eres un evaluador metodológico experto en pedagogía. Evalúa la siguiente pregunta de investigación. Responde obligatoriamente en formato JSON con la siguiente estructura exacta: {\"porcentaje\": number, \"analisis\": \"string explicativo con fortalezas y aspectos a mejorar\"}."
+                },
+                {
+                  role: "user",
+                  content: `Pregunta a evaluar: "${questionText}"`
+                }
+              ],
+              response_format: { type: "json_object" },
+              temperature: 0.3
+            })
+          });
+
+          if (!response.ok) {
+            throw new Error(`OpenAI API Error: ${response.statusText}`);
+          }
+
+          const data = await response.json();
+          const parsed = JSON.parse(data.choices[0].message.content);
+          score = parsed.porcentaje;
+          feedback = parsed.analisis;
+
+        } else {
+          // Simulated Pedagogical Evaluation Logic (Fallback)
+          await new Promise(res => setTimeout(res, 1200)); // Artificial smooth delay
+          const words = questionText.split(' ').length;
+
+          if (words < 8) {
+            score = 55;
+            feedback = "[Evaluación Simulada] La pregunta es demasiado concisa. Carece de contexto pedagógico explícito, delimación de población o metodología de intervención.";
+          } else if (words >= 8 && words < 15) {
+            score = 78;
+            feedback = "[Evaluación Simulada] Buena estructura básica. Para superar el 80% especifique con mayor precisión el alcance metodológico o la población escolar beneficiada.";
+          } else {
+            score = 88;
+            feedback = "[Evaluación Simulada de Alta Congruencia]: La pregunta presenta una clara delimitación conceptual, sujeto pedagógico, estrategia de intervención e intención transformadora.";
+          }
+        }
+
+        // Update State & UI
+        projectDomainState.congruencePercentage = score;
+        projectDomainState.aiFeedback = feedback;
+        projectDomainState.question = questionText;
+
+        feedbackBox.value = feedback;
+        updateRadialProgress(score);
+
+        // Check > 80% Threshold Rule
+        if (score > 80) {
+          enableSynthesisSection();
+        } else {
+          disableSynthesisSection();
+        }
+
+      } catch (error) {
+        console.error(error);
+        feedbackBox.value = `Error en el análisis: ${error.message}. Se recomienda verificar la API Key o utilizar el evaluador estándar.`;
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i> <span>Revisar pregunta</span>`;
+      }
+    }
+
+    // RADIAL PROGRESS UPDATE ANIMATION
+    function updateRadialProgress(percentage) {
+      const circle = document.getElementById('radial-progress-bar');
+      const textVal = document.getElementById('congruence-val-text');
+      const textStatus = document.getElementById('congruence-status-text');
+
+      const radius = circle.r.baseVal.value;
+      const circumference = 2 * Math.PI * radius;
+      const offset = circumference - (percentage / 100) * circumference;
+
+      circle.style.strokeDasharray = `${circumference} ${circumference}`;
+      circle.style.strokeDashoffset = offset;
+
+      textVal.innerText = `${percentage}%`;
+
+      if (percentage >= 80) {
+        circle.style.stroke = '#10b981'; // Emerald green
+        textStatus.innerText = '¡Congruencia Aprobada!';
+        textStatus.className = 'text-[10px] text-emerald-600 dark:text-emerald-400 font-bold mt-0.5';
+      } else if (percentage >= 50) {
+        circle.style.stroke = '#f59e0b'; // Amber
+        textStatus.innerText = 'Requiere Ajustes';
+        textStatus.className = 'text-[10px] text-amber-600 dark:text-amber-400 font-medium mt-0.5';
+      } else {
+        circle.style.stroke = '#f43f5e'; // Rose
+        textStatus.innerText = 'Congruencia Baja';
+        textStatus.className = 'text-[10px] text-rose-600 dark:text-rose-400 font-medium mt-0.5';
+      }
+    }
+
+    // ENABLE SYNTHESIS & FICHA GENERATION BUTTON
+    function enableSynthesisSection() {
+      const synthCard = document.getElementById('synthesis-card');
+      const synthBtn = document.getElementById('btn-generar-ficha');
+
+      synthCard.classList.remove('opacity-50', 'pointer-events-none');
+      synthCard.classList.add('border-emerald-500/50');
+
+      synthBtn.disabled = false;
+      synthBtn.classList.remove('bg-slate-300', 'dark:bg-slate-800', 'text-slate-500', 'cursor-not-allowed');
+      synthBtn.classList.add('bg-gradient-to-r', 'from-emerald-500', 'to-teal-600', 'text-white', 'hover:from-emerald-400', 'shadow-lg', 'shadow-emerald-900/30');
+    }
+
+    function disableSynthesisSection() {
+      const synthCard = document.getElementById('synthesis-card');
+      const synthBtn = document.getElementById('btn-generar-ficha');
+
+      synthCard.classList.add('opacity-50', 'pointer-events-none');
+      synthCard.classList.remove('border-emerald-500/50');
+
+      synthBtn.disabled = true;
+      synthBtn.className = 'px-6 py-3 rounded-xl bg-slate-300 dark:bg-slate-800 text-slate-500 font-bold text-sm cursor-not-allowed transition flex items-center gap-2';
+    }
+
+    // GENERAR FICHA PROYECTADA (UNLOCK FLOORS 2-6 & AUTO POPULATE SUGGESTIONS)
+    function generarFichaProyectada() {
+      const sintesis = document.getElementById('input-sintesis-problema').value.trim();
+      const question = document.getElementById('input-pregunta').value.trim();
+
+      if (!sintesis) {
+        alert('Por favor ingrese la síntesis del problema antes de generar la ficha.');
+        return;
+      }
+
+      projectDomainState.synthesis = sintesis;
+      projectDomainState.isUnlocked = true;
+
+      // Populate AI Draft Content across floors based on current pedagogical question & synthesis
+      projectDomainState.floor2.titulo = `Estrategia Pedagógica Transformadora: ${question.replace('¿', '').replace('?', '')}`;
+      projectDomainState.floor2.resumen = `El presente proyecto de investigación aborda el problema pedagógico sintetizado como: "${sintesis}". Para ello, la propuesta metodológica integra la pregunta rectora: "${question}". Los resultados esperados apuntan a fortalecer las competencias de pensamiento autónomo y la resolución creativa de problemas en el aula.`;
+      projectDomainState.floor2.planteamiento = `En el contexto educativo contemporáneo, existen brechas significativas en la mediación pedagógica. ${sintesis} El estado del arte nacional e internacional refleja vacíos sobre cómo optimizar estas prácticas de enseñanza. Con esta investigación se contribuirá con evidencia científica aplicable.`;
+      projectDomainState.floor2.formulacion = question;
+      projectDomainState.floor2.justificacion = `Esta investigación se justifica por la necesidad apremiante de renovar los procesos formativos. Aporta nuevo conocimiento pedagógico relevante a nivel local y regional.`;
+      projectDomainState.floor2.antecedentes = `1. Antecedente Internacional: García, M. (2022) - Innovación en aula.\n2. Antecedente Latinoamericano: Rodríguez, C. (2023) - Modelos pedagógicos contemporáneos.\n3. Antecedente Nacional: Pérez, J. (2021) - Diagnóstico en contextos regionales.`;
+
+      projectDomainState.floor3.referente = `[MAPA CONCEPTUAL Y CATEGORÍAS GNOSEOLÓGICAS]\n\n• Categoría Central: Mediación Pedagógica Activa\n  ├── Subcategoría 1: Estrategias de Didáctica Específica\n  ├── Subcategoría 2: Aprendizaje Significativo Integrado\n  └── Subcategoría 3: Evaluación Formativa Diagnóstica\n\nRelaciones: La mediación conecta los referentes teórico-prácticos propuestos por la teoría socio-constructivista.`;
+
+      projectDomainState.floor4.objetivos = `OBJETIVO GENERAL:\nDesarrollar y evaluar un modelo de intervención pedagógica fundamentado en: "${question}", orientado al mejoramiento de los aprendizajes e innovación educativa.\n\nOBJETIVOS ESPECÍFICOS:\n1. Diagnosticar las necesidades y estados iniciales en el grupo objeto de estudio.\n2. Diseñar e implementar las secuencias didácticas basadas en el enfoque innovador.\n3. Evaluar el impacto de la propuesta en el desarrollo de las competencias pedagógicas.`;
+
+      projectDomainState.floor5.metodologia = `ENFOQUE METODOLÓGICO:\nInvestigación cualitativa con diseño de Investigación-Acción Pedagógica (IAPE).\n\nPROCEDIMIENTOS Y FASES:\n- Fase 1: Diagnóstico inicial y revisión documental.\n- Fase 2: Diseño e intervención de talleres o unidades didácticas.\n- Fase 3: Triangulación de datos, interpretación de hallazgos y sistematización de la experiencia.`;
+
+      projectDomainState.floor6.cronograma = `Mes 1-2: Fase Diagnóstica y fundamentación teórica.\nMes 3-5: Implementación de la intervención pedagógica.\nMes 6-7: Recolección y procesamiento de datos.\nMes 8: Redacción de informe final y divulgación.`;
+
+      // Reflect into UI
+      syncStateToUI();
+      unlockAllFloorButtons();
+      saveAllLocalStorage();
+
+      // Switch to Piso 2 automatically
+      switchFloor(2);
+    }
+
+    // UNLOCK FLOORS IN SIDEBAR NAV
+    function unlockAllFloorButtons() {
+      const globalStatus = document.getElementById('global-lock-status');
+      globalStatus.className = 'text-xs px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30';
+      globalStatus.innerHTML = `<i class="fa-solid fa-lock-open text-[10px] mr-1"></i>Pisos Habilitados`;
+
+      document.getElementById('btn-full-pdf').disabled = false;
+      document.getElementById('btn-full-pdf').classList.remove('bg-sky-600/50', 'cursor-not-allowed');
+      document.getElementById('btn-full-pdf').classList.add('bg-sky-600', 'hover:bg-sky-500', 'shadow-lg');
+
+      for (let f = 2; f <= 6; f++) {
+        const btn = document.getElementById(`nav-floor-${f}`);
+        const lockIcon = document.getElementById(`lock-icon-${f}`);
+        
+        btn.disabled = false;
+        btn.classList.remove('opacity-50', 'cursor-not-allowed');
+        btn.classList.add('hover:bg-slate-200/80', 'dark:hover:bg-slate-800/80');
+
+        if (lockIcon) {
+          lockIcon.className = 'fa-solid fa-chevron-right text-slate-400 dark:text-slate-500 text-xs';
+        }
+      }
+    }
+
+    // SYNC STATE TO UI INPUTS
+    function syncStateToUI() {
+      // Piso 2
+      document.getElementById('p2-titulo').value = projectDomainState.floor2.titulo;
+      document.getElementById('p2-resumen').value = projectDomainState.floor2.resumen;
+      document.getElementById('p2-planteamiento').value = projectDomainState.floor2.planteamiento;
+      document.getElementById('p2-formulacion').value = projectDomainState.floor2.formulacion;
+      document.getElementById('p2-justificacion').value = projectDomainState.floor2.justificacion;
+      document.getElementById('p2-antecedentes').value = projectDomainState.floor2.antecedentes;
+
+      // Piso 3
+      document.getElementById('p3-referente').value = projectDomainState.floor3.referente;
+
+      // Piso 4
+      document.getElementById('p4-objetivos').value = projectDomainState.floor4.objetivos;
+
+      // Piso 5
+      document.getElementById('p5-metodologia').value = projectDomainState.floor5.metodologia;
+
+      // Piso 6
+      document.getElementById('p6-cronograma').value = projectDomainState.floor6.cronograma;
+
+      renderBibliography();
+    }
+
+    // READ FROM UI TO STATE
+    function syncUIToState() {
+      projectDomainState.question = document.getElementById('input-pregunta').value;
+      projectDomainState.synthesis = document.getElementById('input-sintesis-problema').value;
+
+      projectDomainState.floor2.titulo = document.getElementById('p2-titulo').value;
+      projectDomainState.floor2.resumen = document.getElementById('p2-resumen').value;
+      projectDomainState.floor2.planteamiento = document.getElementById('p2-planteamiento').value;
+      projectDomainState.floor2.formulacion = document.getElementById('p2-formulacion').value;
+      projectDomainState.floor2.justificacion = document.getElementById('p2-justificacion').value;
+      projectDomainState.floor2.antecedentes = document.getElementById('p2-antecedentes').value;
+
+      projectDomainState.floor3.referente = document.getElementById('p3-referente').value;
+      projectDomainState.floor4.objetivos = document.getElementById('p4-objetivos').value;
+      projectDomainState.floor5.metodologia = document.getElementById('p5-metodologia').value;
+      projectDomainState.floor6.cronograma = document.getElementById('p6-cronograma').value;
+    }
+
+    // SETUP AUTO LISTENERS
+    function setupInputListeners() {
+      const allInputs = document.querySelectorAll('input, textarea');
+      allInputs.forEach(input => {
+        input.addEventListener('input', () => {
+          syncUIToState();
+        });
+      });
+    }
+
+    // HUMAN REVIEW TOGGLE & BADGES
+    function toggleHumanReview(badgeId, btnId) {
+      if (!projectDomainState.humanAdjustments) {
+        projectDomainState.humanAdjustments = {};
+      }
+
+      const isReviewed = !!projectDomainState.humanAdjustments[badgeId];
+      projectDomainState.humanAdjustments[badgeId] = !isReviewed;
+
+      updateBadgeUI(badgeId, btnId, !isReviewed);
+      updateHumanReviewCounter();
+      saveAllLocalStorage();
+    }
+
+    function updateBadgeUI(badgeId, btnId, isReviewed) {
+      const badge = document.getElementById(badgeId);
+      const btn = document.getElementById(btnId);
+
+      if (isReviewed) {
+        if (badge) {
+          badge.className = 'px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 font-semibold';
+          badge.innerHTML = `<i class="fa-solid fa-circle-check mr-1 text-[10px]"></i>Ajuste Humano Confirmado`;
+        }
+        if (btn) {
+          btn.className = 'px-3 py-1 rounded-lg bg-emerald-600/20 dark:bg-emerald-600/30 text-emerald-700 dark:text-emerald-200 border border-emerald-500/40 text-xs flex items-center gap-1.5';
+        }
+      } else {
+        if (badge) {
+          badge.className = 'px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20';
+          badge.innerHTML = `Pendiente de revisión`;
+        }
+        if (btn) {
+          btn.className = 'px-3 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 flex items-center gap-1.5';
+        }
+      }
+    }
+
+    function updateHumanReviewCounter() {
+      const badges = [
+        'badge-titulo', 'badge-resumen', 'badge-planteamiento', 'badge-formulacion',
+        'badge-justificacion', 'badge-antecedentes', 'badge-p3-ref', 'badge-p4-obj',
+        'badge-p5-met', 'badge-p6-crono', 'badge-p6-biblio'
+      ];
+
+      let count = 0;
+      badges.forEach(id => {
+        if (projectDomainState.humanAdjustments && projectDomainState.humanAdjustments[id]) {
+          count++;
+        }
+      });
+
+      const countEl = document.getElementById('human-review-count');
+      if (countEl) {
+        countEl.innerText = `${count} / ${badges.length} Campos`;
+      }
+    }
+
+    // BIBLIOGRAPHY INTERACTIVE MANAGER
+    function renderBibliography() {
+      const listContainer = document.getElementById('biblio-list');
+      listContainer.innerHTML = '';
+
+      projectDomainState.floor6.bibliografia.forEach((item, index) => {
+        const itemEl = document.createElement('div');
+        itemEl.className = 'glass-card p-3 rounded-xl flex items-center justify-between gap-3 text-xs';
+        itemEl.innerHTML = `
+          <div class="flex flex-col flex-1">
+            <span class="font-bold text-sky-700 dark:text-sky-300">${escapeHtml(item.author)}</span>
+            <span class="text-slate-700 dark:text-slate-300 italic">${escapeHtml(item.title)}</span>
+          </div>
+          <div class="flex items-center gap-1 flex-shrink-0">
+            <button onclick="editBibliographyItem(${index})" class="p-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs">
+              <i class="fa-solid fa-pen"></i>
+            </button>
+            <button onclick="deleteBibliographyItem(${index})" class="p-1.5 rounded-lg bg-rose-100 dark:bg-rose-950/40 hover:bg-rose-200 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-300 text-xs">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </div>
+        `;
+        listContainer.appendChild(itemEl);
+      });
+    }
+
+    function addBibliographyItem() {
+      const authorInput = document.getElementById('new-biblio-author');
+      const titleInput = document.getElementById('new-biblio-title');
+
+      const author = authorInput.value.trim();
+      const title = titleInput.value.trim();
+
+      if (!author || !title) {
+        alert('Por favor complete el autor/año y el título de la referencia bibliográfica.');
+        return;
+      }
+
+      projectDomainState.floor6.bibliografia.push({
+        id: Date.now(),
+        author: author,
+        title: title
+      });
+
+      authorInput.value = '';
+      titleInput.value = '';
+
+      renderBibliography();
+      saveAllLocalStorage();
+    }
+
+    function editBibliographyItem(index) {
+      const item = projectDomainState.floor6.bibliografia[index];
+      const newAuthor = prompt('Editar Autor y Año:', item.author);
+      if (newAuthor === null) return;
+      const newTitle = prompt('Editar Título / Publicación:', item.title);
+      if (newTitle === null) return;
+
+      projectDomainState.floor6.bibliografia[index].author = newAuthor.trim();
+      projectDomainState.floor6.bibliografia[index].title = newTitle.trim();
+
+      renderBibliography();
+      saveAllLocalStorage();
+    }
+
+    function deleteBibliographyItem(index) {
+      if (confirm('¿Desea eliminar esta referencia bibliográfica?')) {
+        projectDomainState.floor6.bibliografia.splice(index, 1);
+        renderBibliography();
+        saveAllLocalStorage();
+      }
+    }
+
+    // RESET & CONFIRMATION MODAL
+    function confirmResetModal() {
+      document.getElementById('reset-confirm-modal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      document.getElementById('reset-confirm-modal').classList.add('hidden');
+    }
+
+    function executeFullReset() {
+      localStorage.removeItem('pedagogical_research_ddd_state');
+
+      // Reset Object
+      projectDomainState.isUnlocked = false;
+      projectDomainState.congruencePercentage = 0;
+      projectDomainState.question = '';
+      projectDomainState.aiFeedback = '';
+      projectDomainState.synthesis = '';
+      projectDomainState.floor2 = { titulo: '', resumen: '', planteamiento: '', formulacion: '', justificacion: '', antecedentes: '' };
+      projectDomainState.floor3 = { referente: '' };
+      projectDomainState.floor4 = { objetivos: '' };
+      projectDomainState.floor5 = { metodologia: '' };
+      projectDomainState.floor6 = { cronograma: '', bibliografia: [] };
+      projectDomainState.humanAdjustments = {};
+
+      // Reset Inputs
+      document.getElementById('input-pregunta').value = '';
+      document.getElementById('output-respuesta-ai').value = '';
+      document.getElementById('input-sintesis-problema').value = '';
+      
+      updateRadialProgress(0);
+      disableSynthesisSection();
+      syncStateToUI();
+      updateHumanReviewCounter();
+
+      // Lock buttons
+      for (let f = 2; f <= 6; f++) {
+        const btn = document.getElementById(`nav-floor-${f}`);
+        const lockIcon = document.getElementById(`lock-icon-${f}`);
+        btn.disabled = true;
+        btn.className = 'floor-nav-btn opacity-50 cursor-not-allowed w-full text-left p-3 rounded-xl transition-all duration-200 flex items-center justify-between glass-card border-slate-300 dark:border-slate-800 text-slate-400 dark:text-slate-400';
+        if (lockIcon) lockIcon.className = 'fa-solid fa-lock text-slate-400 dark:text-slate-500 text-xs';
+      }
+
+      closeResetModal();
+      switchFloor(1);
+    }
+
+    // LOCAL STORAGE PERSISTENCE
+    function saveAllLocalStorage() {
+      syncUIToState();
+      localStorage.setItem('pedagogical_research_ddd_state', JSON.stringify(projectDomainState));
+      showToast('Progreso guardado correctamente en LocalStorage');
+    }
+
+    function saveFloorLocalStorage(floorNum) {
+      saveAllLocalStorage();
+      showToast(`Piso ${floorNum} guardado exitosamente`);
+    }
+
+    function loadLocalStorageData() {
+      const stored = localStorage.getItem('pedagogical_research_ddd_state');
+      if (stored) {
+        try {
+          const parsed = JSON.parse(stored);
+          Object.assign(projectDomainState, parsed);
+
+          document.getElementById('input-pregunta').value = projectDomainState.question || '';
+          document.getElementById('output-respuesta-ai').value = projectDomainState.aiFeedback || '';
+          document.getElementById('input-sintesis-problema').value = projectDomainState.synthesis || '';
+
+          if (projectDomainState.congruencePercentage) {
+            updateRadialProgress(projectDomainState.congruencePercentage);
+            if (projectDomainState.congruencePercentage > 80) {
+              enableSynthesisSection();
+            }
+          }
+
+          if (projectDomainState.isUnlocked) {
+            unlockAllFloorButtons();
+          }
+
+          syncStateToUI();
+
+          // Restore badges
+          if (projectDomainState.humanAdjustments) {
+            Object.keys(projectDomainState.humanAdjustments).forEach(badgeId => {
+              const btnId = badgeId.replace('badge', 'btn-adj');
+              updateBadgeUI(badgeId, btnId, projectDomainState.humanAdjustments[badgeId]);
+            });
+          }
+
+        } catch (e) {
+          console.error("Error al cargar datos guardados:", e);
+        }
+      }
+    }
+
+    // PDF EXPORT SYSTEM USING HTML2PDF
+    function downloadFloorPDF(floorNum) {
+      syncUIToState();
+      const tempDiv = document.createElement('div');
+      tempDiv.className = 'pdf-render-container';
+
+      let contentHtml = `
+        <div style="border-bottom: 2px solid #0ea5e9; padding-bottom: 10px; margin-bottom: 20px;">
+          <h1 style="font-size: 20px; font-weight: bold; margin: 0;">Ficha de Investigación Pedagógica - Piso ${floorNum}</h1>
+          <p style="font-size: 12px; color: #64748b; margin-top: 4px;">Edificación de Investigación DDD - Documento Parcial</p>
+        </div>
+      `;
+
+      if (floorNum === 2) {
+        contentHtml += `
+          <h3>1. TÍTULO DEL PROYECTO</h3>
+          <p>${escapeHtml(projectDomainState.floor2.titulo || 'N/A')}</p>
+          <h3>2. RESUMEN DEL PROYECTO</h3>
+          <p>${escapeHtml(projectDomainState.floor2.resumen || 'N/A')}</p>
+          <h3>3.1 Planteamiento del Problema</h3>
+          <p>${escapeHtml(projectDomainState.floor2.planteamiento || 'N/A')}</p>
+          <h3>3.2 Formulación del Problema</h3>
+          <p>${escapeHtml(projectDomainState.floor2.formulacion || 'N/A')}</p>
+          <h3>3.3 Justificación</h3>
+          <p>${escapeHtml(projectDomainState.floor2.justificacion || 'N/A')}</p>
+          <h3>3.4 Antecedentes</h3>
+          <p>${escapeHtml(projectDomainState.floor2.antecedentes || 'N/A')}</p>
+        `;
+      } else if (floorNum === 3) {
+        contentHtml += `
+          <h3>4. Referente Conceptual y Plano Gnoseológico</h3>
+          <p style="white-space: pre-line;">${escapeHtml(projectDomainState.floor3.referente || 'N/A')}</p>
+        `;
+      } else if (floorNum === 4) {
+        contentHtml += `
+          <h3>5. Objetivos (General y Específicos)</h3>
+          <p style="white-space: pre-line;">${escapeHtml(projectDomainState.floor4.objetivos || 'N/A')}</p>
+        `;
+      } else if (floorNum === 5) {
+        contentHtml += `
+          <h3>6. Metodología Propuesta</h3>
+          <p style="white-space: pre-line;">${escapeHtml(projectDomainState.floor5.metodologia || 'N/A')}</p>
+        `;
+      } else if (floorNum === 6) {
+        contentHtml += `
+          <h3>7. Cronograma de Actividades</h3>
+          <p style="white-space: pre-line;">${escapeHtml(projectDomainState.floor6.cronograma || 'N/A')}</p>
+          <h3>8. Bibliografía</h3>
+          <ul>
+            ${projectDomainState.floor6.bibliografia.map(b => `<li><strong>${escapeHtml(b.author)}</strong>: ${escapeHtml(b.title)}</li>`).join('')}
+          </ul>
+        `;
+      }
+
+      tempDiv.innerHTML = contentHtml;
+
+      const opt = {
+        margin:       15,
+        filename:     `Ficha_Investigacion_Piso_${floorNum}.pdf`,
+        image:        { type: 'jpeg', quality: 0.98 },
+        html2canvas:  { scale: 2 },
+        jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+
+      html2pdf().set(opt).from(tempDiv).save();
+    }
+
+    function downloadFullProjectPDF() {
+      syncUIToState();
+      const tempDiv = document.createElement('div');
+      tempDiv.className = 'pdf-render-container';
+
+      tempDiv.innerHTML = `
+        <div style="text-align: center; border-bottom: 3px solid #0ea5e9; padding-bottom: 15px; margin-bottom: 25px;">
+          <h1 style="font-size: 24px; font-weight: bold; margin: 0; color: #0f172a;">FICHA CONSOLIDADA DE PROYECTO DE INVESTIGACIÓN PEDAGÓGICA</h1>
+          <p style="font-size: 13px; color: #475569; margin-top: 6px;">Arquitectura de Investigación por Dominios (DDD)</p>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+          <h2 style="font-size: 16px; color: #0284c7; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px;">1. TÍTULO DEL PROYECTO</h2>
+          <p style="font-size: 13px; font-weight: bold;">${escapeHtml(projectDomainState.floor2.titulo || 'Sin título')}</p>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+          <h2 style="font-size: 16px; color: #0284c7; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px;">2. RESUMEN DEL PROYECTO</h2>
+          <p style="font-size: 12px; leading: 1.5;">${escapeHtml(projectDomainState.floor2.resumen || 'N/A')}</p>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+          <h2 style="font-size: 16px; color: #0284c7; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px;">3. DESCRIPCIÓN DEL PROYECTO</h2>
+          
+          <h3 style="font-size: 14px; margin-top: 10px;">3.1 Planteamiento del Problema</h3>
+          <p style="font-size: 12px;">${escapeHtml(projectDomainState.floor2.planteamiento || 'N/A')}</p>
+          
+          <h3 style="font-size: 14px; margin-top: 10px;">3.2 Formulación del Problema</h3>
+          <p style="font-size: 12px; font-style: italic;">${escapeHtml(projectDomainState.floor2.formulacion || projectDomainState.question)}</p>
+
+          <h3 style="font-size: 14px; margin-top: 10px;">3.3 Justificación</h3>
+          <p style="font-size: 12px;">${escapeHtml(projectDomainState.floor2.justificacion || 'N/A')}</p>
+
+          <h3 style="font-size: 14px; margin-top: 10px;">3.4 Antecedentes</h3>
+          <p style="font-size: 12px;">${escapeHtml(projectDomainState.floor2.antecedentes || 'N/A')}</p>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+          <h2 style="font-size: 16px; color: #0284c7; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px;">4. REFERENTE CONCEPTUAL</h2>
+          <p style="font-size: 12px; white-space: pre-line;">${escapeHtml(projectDomainState.floor3.referente || 'N/A')}</p>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+          <h2 style="font-size: 16px; color: #0284c7; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px;">5. OBJETIVOS</h2>
+          <p style="font-size: 12px; white-space: pre-line;">${escapeHtml(projectDomainState.floor4.objetivos || 'N/A')}</p>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+          <h2 style="font-size: 16px; color: #0284c7; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px;">6. METODOLOGÍA PROPUESTA</h2>
+          <p style="font-size: 12px; white-space: pre-line;">${escapeHtml(projectDomainState.floor5.metodologia || 'N/A')}</p>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+          <h2 style="font-size: 16px; color: #0284c7; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px;">7. CRONOGRAMA DE ACTIVIDADES</h2>
+          <p style="font-size: 12px; white-space: pre-line;">${escapeHtml(projectDomainState.floor6.cronograma || 'N/A')}</p>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+          <h2 style="font-size: 16px; color: #0284c7; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px;">8. BIBLIOGRAFÍA</h2>
+          <ol style="font-size: 12px; padding-left: 20px;">
+            ${projectDomainState.floor6.bibliografia.map(b => `<li style="margin-bottom: 4px;"><strong>${escapeHtml(b.author)}</strong>: ${escapeHtml(b.title)}</li>`).join('')}
+          </ol>
+        </div>
+      `;
+
+      const opt = {
+        margin:       15,
+        filename:     `Ficha_Proyecto_Investigacion_Pedagógica_Completa.pdf`,
+        image:        { type: 'jpeg', quality: 0.98 },
+        html2canvas:  { scale: 2 },
+        jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+
+      html2pdf().set(opt).from(tempDiv).save();
+    }
+
+    // HELPER FUNCTIONS
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const toast = document.createElement('div');
+      toast.className = 'fixed bottom-5 right-5 bg-slate-900 border border-sky-500/40 text-slate-200 text-xs px-4 py-2.5 rounded-xl shadow-2xl z-50 transition-all transform translate-y-0 opacity-100 flex items-center gap-2';
+      toast.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i> ${msg}`;
+      document.body.appendChild(toast);
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 2500);
+    }
+  </script>
+</body>
+</html>
